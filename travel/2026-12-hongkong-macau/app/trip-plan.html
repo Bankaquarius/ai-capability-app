@@ -1,0 +1,515 @@
+<title>ฮ่องกง–มาเก๊า 26.12–3.1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first trip companion. Day cards → tap a stop → jumps to its guide card (temple steps, food, shop). Sticky search on top. */
+:root{
+  --bg:#f7f3ec; --surface:#fffdf9; --ink:#2a1d17; --muted:#6f625a; --line:#e7ddd0;
+  --red:#b3261e; --red-soft:#f8e3df; --gold:#9a6b0f; --gold-soft:#f6ecd6; --jade:#24745c; --jade-soft:#dff0e8;
+  --sea:#2b5f8a; --sea-soft:#e1ebf4; --plum:#7a3d6b;
+  --f-display:"Noto Serif Thai",Georgia,serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17110e; --surface:#211915; --ink:#f3ebe2; --muted:#b4a79c; --line:#3a2e27;
+  --red:#ef7b6f; --red-soft:#3b1d19; --gold:#e6bb5c; --gold-soft:#33280f; --jade:#6fcca9; --jade-soft:#14302a;
+  --sea:#8cb9e0; --sea-soft:#16283a; --plum:#d79bc8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17110e; --surface:#211915; --ink:#f3ebe2; --muted:#b4a79c; --line:#3a2e27;
+  --red:#ef7b6f; --red-soft:#3b1d19; --gold:#e6bb5c; --gold-soft:#33280f; --jade:#6fcca9; --jade-soft:#14302a;
+  --sea:#8cb9e0; --sea-soft:#16283a; --plum:#d79bc8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:660px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--sea)}
+
+.hero{background:#2a1d17;color:#f6ecd6;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(179,38,30,.55)}
+.hero .wrap{position:relative;z-index:1;padding-block:22px 18px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.hero h1{font:700 clamp(30px,9vw,46px)/1.15 var(--f-display);margin:6px 0 6px;text-wrap:balance}
+.hero p{margin:0;opacity:.85;font-size:14px;max-width:46ch}
+.hero .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.hero .pills span{font-size:12px;border:1px solid rgba(246,236,214,.35);border-radius:999px;padding:2px 10px}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:8px 6px}
+.tabs button{flex:1 0 auto;font:500 14px var(--f-body);color:var(--muted);background:none;border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.sbox{position:relative;padding-bottom:10px}
+.sbox input{width:100%;font:16px var(--f-body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 36px 9px 38px}
+.sbox input:focus{outline:none;border-color:var(--red)}
+.sbox input::-webkit-search-cancel-button{display:none}
+.sbox svg{position:absolute;left:12px;top:11px;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.sbox .clear{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
+button:focus-visible,.res:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+main .wrap{padding-block:16px 56px}
+h2{font:700 24px/1.3 var(--f-display);margin:0 0 4px;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 14px;font-size:14px}
+.note{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0}
+.note b{color:var(--gold)}
+.note.red{background:var(--red-soft)} .note.red b{color:var(--red)}
+
+.results{display:grid;gap:8px;margin:12px 0 4px;min-width:0}
+.results>*{min-width:0}
+.res{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.res .ic{flex:none;font:600 11px var(--f-body);border-radius:8px;padding:3px 7px;background:var(--cc);color:#fff}
+.res .tx{min-width:0;flex:1}
+.res b{display:block;font-weight:600}
+.res small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res mark{background:var(--gold-soft);color:var(--ink);border-radius:3px}
+
+/* Day cards */
+.days{display:grid;gap:16px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dhead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ddate{flex:none;width:52px;text-align:center;border-radius:12px;background:var(--dc);color:#fff;padding:4px 0;line-height:1.15}
+.ddate b{display:block;font:700 22px var(--f-display)}
+.ddate small{font-size:11px}
+.dhead h3{font:700 17px/1.35 var(--f-display);margin:0}
+.dhead p{margin:0;font-size:13px;color:var(--muted)}
+.stops{list-style:none;margin:0;padding:6px 16px 12px}
+.stop{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.stop:last-child{border-bottom:0}
+.stop .t{font:500 13px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.stop .c{min-width:0}
+.stop .c b{font-weight:600}
+.stop .c p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.go{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 13px var(--f-body);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.mtr{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;background:var(--sea-soft);color:var(--sea);margin-top:4px}
+
+/* Guide cards */
+.list{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;scroll-margin-top:130px}
+.card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+.card h3{font:700 19px/1.35 var(--f-display);margin:0}
+.card .sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.love{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.tag.money{background:var(--gold-soft);border-color:transparent;color:var(--gold)}
+.tag.work{background:var(--sea-soft);border-color:transparent;color:var(--sea)}
+.tag.ok{background:var(--jade-soft);border-color:transparent;color:var(--jade)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;font-size:14px}
+.facts dt{color:var(--muted);white-space:nowrap}
+.facts dd{margin:0;min-width:0}
+.steps{counter-reset:s;list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font:600 13px/26px var(--f-body);text-align:center}
+.steps li small{display:block;color:var(--muted);font-size:12.5px}
+.warn{margin-top:10px;font-size:13px;color:var(--red)}
+.unc{color:var(--muted);font-size:12px}
+.src{margin-top:10px;font-size:12px;color:var(--muted)}
+.src a{color:var(--muted)}
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;font:500 14px var(--f-body);color:var(--red)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.check button{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);background:none;cursor:pointer;color:transparent;font-size:14px;line-height:1;margin-top:1px}
+.check li.done button{background:var(--jade);border-color:var(--jade);color:#fff}
+.check li.done span{opacity:.55;text-decoration:line-through}
+ul.plain{margin:6px 0 0;padding-left:20px;font-size:14px}
+ul.plain li{margin-bottom:4px}
+.foot{font-size:12px;color:var(--muted);margin-top:28px}
+@media (prefers-reduced-motion: reduce){.card.flash{animation:none;box-shadow:0 0 0 3px var(--red)}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Macau 26–28 ธ.ค. · Hong Kong 29 ธ.ค. – 3 ม.ค. 2027</div>
+    <h1>ไหว้พระ กินติ่มซำ ช้อปปิ้ง</h1>
+    <p>มาเก๊า 3 คืน แล้วต่อฮ่องกง วัดดังเรื่องการงาน การเงิน ความรัก พร้อมขั้นตอนการไหว้ทีละวัด วิธีเดินทาง ร้านอร่อย ขนมหวาน และย่านช้อป</p>
+    <div class="pills"><span>มาเก๊า 3 คืน</span><span>เลือกเอง 19 ที่</span><span>31 ธ.ค. Disneyland</span></div>
+  </div>
+</header>
+
+<div class="top">
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="ส่วนของแผน">
+      <button role="tab" id="t-days" aria-selected="true" data-v="days">แผนรายวัน</button>
+      <button role="tab" id="t-temples" aria-selected="false" data-v="temples">ไหว้พระ</button>
+      <button role="tab" id="t-food" aria-selected="false" data-v="food">กิน</button>
+      <button role="tab" id="t-shop" aria-selected="false" data-v="shop">ช้อป</button>
+      <button role="tab" id="t-info" aria-selected="false" data-v="info">เดินทาง & เตรียมตัว</button>
+    </nav>
+    <div class="sbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="ค้นหา" placeholder="ค้นหา เช่น ความรัก, ห่าน, เกี๊ยว, คุกกี้">
+      <button class="clear" id="qclear" aria-label="ล้างคำค้น" hidden>×</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="results" id="results" hidden></div>
+
+    <section id="v-days">
+      <h2>แผนรายวัน</h2>
+      <p class="lede">26–28 ธ.ค. อยู่มาเก๊า 29 ธ.ค. ย้ายกลับฮ่องกง วางตามย่าน ไม่ต้องเดินย้อน เวลาเป็นตัวอย่าง ปรับได้ กดปุ่มที่จุดไหนก็ได้เพื่อดูวิธีไหว้ เมนู หรือวิธีไป</p>
+      <div class="note"><b>ยังไม่รู้โรงแรมและเวลาบิน</b> แผนฮ่องกงเลยเริ่มนับจากสถานี MTR ส่วนมาเก๊าแนะนำให้พักย่าน Cotai ถ้าได้โรงแรมกับเวลาบินแล้ว จะปรับเส้นทางให้</div>
+      <div class="days" id="days"></div>
+    </section>
+
+    <section id="v-temples" hidden>
+      <h2>ไหว้พระ ทีละวัด</h2>
+      <p class="lede">ขั้นตอนเป็นธรรมเนียมที่คนนิยมทำ ไม่ใช่กฎของวัด แต่ละวัดอาจต่างกันได้ ถ้าไม่แน่ใจให้ถามเจ้าหน้าที่ที่เคาน์เตอร์ธูป</p>
+      <div class="chips" role="group" aria-label="กรองตามเรื่องที่ขอ">
+        <button class="chip" aria-pressed="true" data-f="all">ทั้งหมด</button>
+        <button class="chip" aria-pressed="false" data-f="money">การเงิน</button>
+        <button class="chip" aria-pressed="false" data-f="work">การงาน</button>
+        <button class="chip" aria-pressed="false" data-f="love">ความรัก</button>
+      </div>
+      <div class="list" id="temples"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>มารยาทในวัด ใช้ได้ทุกที่</h3>
+        <ul class="plain">
+          <li>แต่งกายสุภาพ ปิดไหล่ ไม่ใส่กางเกงขาสั้นมาก</li>
+          <li>จุดธูปเฉพาะจุดที่อนุญาต ถือธูปตั้งตรง ระวังคนรอบข้าง</li>
+          <li>ไม่ชี้นิ้วไปที่องค์เทพ ไม่ถ่ายรูปคนที่กำลังไหว้</li>
+          <li>เตรียมเงินสด HK$ ใบย่อย ไว้ซื้อธูปและทำบุญ</li>
+          <li>ตอนอธิษฐาน ให้บอกชื่อ วันเกิด และที่อยู่ก่อนบอกคำขอ</li>
+          <li>ถ้าคำขอสำเร็จ ธรรมเนียมทั่วไปคือกลับไปไหว้ขอบคุณ</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="v-food" hidden>
+      <h2>กิน</h2>
+      <p class="lede">เวลาเปิดและราคาที่ลงในเน็ตไม่ค่อยตรงกัน ก่อนไปเช็ค Google Maps หรือ OpenRice ก่อน 1 วัน ร้านส่วนใหญ่บวกค่าบริการ 10% แล้ว ไม่ต้องให้ทิปเพิ่ม</p>
+      <div class="chips" role="group" aria-label="กรองร้าน" id="foodchips">
+        <button class="chip" aria-pressed="true" data-f="all">ทั้งหมด</button>
+        <button class="chip" aria-pressed="false" data-f="dimsum">ติ่มซำ</button>
+        <button class="chip" aria-pressed="false" data-f="local">ห่าน เกี๊ยว ของคาว</button>
+        <button class="chip" aria-pressed="false" data-f="sweet">ขนม ของหวาน</button>
+        <button class="chip" aria-pressed="false" data-f="macau">มาเก๊า</button>
+      </div>
+      <div class="list" id="food"></div>
+    </section>
+
+    <section id="v-shop" hidden>
+      <h2>ช้อป</h2>
+      <p class="lede">1 ม.ค. เป็นวันหยุด ห้างย่านท่องเที่ยวส่วนใหญ่ยังเปิดเวลาปกติประมาณ 10:00–22:00</p>
+      <div class="list" id="shop"></div>
+    </section>
+
+    <section id="v-info" hidden>
+      <h2>เดินทาง & เตรียมตัว</h2>
+      <h3 style="font:700 18px var(--f-display);margin:16px 0 8px">ต้องทำก่อนไป</h3>
+      <ul class="check" id="todo"></ul>
+      <div class="list" id="info" style="margin-top:16px"></div>
+    </section>
+
+    <p class="foot">ข้อมูลรวบรวมจากการค้นเว็บเมื่อ 15 พ.ย. 2026 รายการไหนที่ยังยืนยันไม่ได้มีหมายเหตุกำกับไว้</p>
+  </div>
+</main>
+
+<script>
+const TEMPLES = [
+  {id:"chekung",n:"แชกงหมิว",en:"Che Kung Temple · Sha Tin",tags:["money","work"],
+   why:"หมุนกังหันทองแดงเปลี่ยนดวงร้ายให้เป็นดี เสริมการงานและการเงิน คนไทยนิยมมาก มีรายงานว่ามีเจ้าหน้าที่พูดไทย",
+   hours:"07:00–18:00 ทุกวัน",mtr:"สาย Tuen Ma ลงสถานี Che Kung Temple ทางออก B เดิน 5–10 นาที",time:"45–60 นาที",cost:"ชุดธูป HK$60 หรือ HK$90 กังหันหมุนฟรี",
+   steps:[["ซื้อชุดธูปที่เคาน์เตอร์ด้านซ้ายของทางเข้า","ชุดราคาถูกก็พอ เคยมีข่าวว่าพนักงานชวนซื้อของไหว้เพิ่ม ปฏิเสธได้อย่างสุภาพ"],
+     ["เขียนชื่อ-นามสกุล และคำขอ ลงบนกระดาษสีแดงที่มากับชุดธูป","มีโต๊ะและปากกาให้ที่ลานด้านนอก (ตามคลิป Spiritual Hong Kong)"],
+     ["จุดธูปไหว้ฟ้าดินเป็นอันดับแรก แล้วนำธูปไปปักตามจุดต่างๆ","ไหว้ที่ลานด้านนอกก่อนเข้าวิหาร"],
+     ["เข้าไปไหว้องค์แม่ทัพแชกงในวิหาร","บอกชื่อ วันเกิด ที่อยู่ แล้วค่อยบอกคำขอ"],
+     ["หมุนกังหันทองแดงที่ตั้งอยู่ข้างรูปปั้นแม่ทัพแชกง","ถ้าชีวิตยังไม่ราบรื่น อยากเปลี่ยนดวงร้ายเป็นดี ให้หมุนจากซ้ายไปขวา (ตามคลิป) คนส่วนใหญ่หมุน 3 รอบ ถ้าจะหมุนเพื่ออย่างอื่น ให้ดูป้ายข้างกังหันหรือถามเจ้าหน้าที่"],
+     ["ตีกลองที่อยู่ 2 ฝั่ง ซ้ายและขวา ฝั่งละ 3 ครั้ง","ให้เทพรับรู้คำขอ มีไม้ตีวางอยู่ที่กลอง (ตามคลิป)"],
+     ["เอากระดาษขอพรที่เขียนไว้ ใส่ลงในกล่อง","เจ้าหน้าที่จะนำไปทำพิธีต่อให้ กล่องอยู่ในวิหาร (ตามคลิป)"],
+     ["เสี่ยงเซียมซี (ถ้าอยาก)","ต้องวางมัดจำเงินสดก่อนยืมกระบอกเซียมซี"]],
+   warn:"วัดหมื่นพระพุทธ (Ten Thousand Buddhas) อยู่แถวเดียวกัน แต่ต้องขึ้นบันไดราว 400 ขั้น วันถัดไปต้องเดิน Disney ทั้งวัน แนะนำให้ข้าม",
+   src:[["Thairath","https://en.thairath.co.th/lifestyle/travel/2909103"],["Discover HK","https://www.discoverhongkong.com/seasia/interactive-map/che-kung-temple.html"],["The Standard","https://www.thestandard.com.hk/news/article/227530/Worshiper-slams-Che-Kung-Temple-staffers-for-upselling-offerings"]]},
+  {id:"wts",n:"วัดหวังต้าเซียน + เทพเยว่เหล่า",en:"Sik Sik Yuen Wong Tai Sin Temple",tags:["love","work","money"],
+   why:"วัดดัง \"ขออะไรได้อย่างนั้น\" เซียมซีแม่น และมีลานเทพเยว่เหล่า (Yue Lao) เทพแห่งคู่ครอง สำหรับขอเรื่องความรัก รูปปั้นเทพเยว่เหล่าเป็นชายชรามีเคราขาว ด้านหลังมีพระจันทร์เสี้ยว เพราะท่านคือ \"ผู้เฒ่าใต้แสงจันทร์\"",
+   hours:"07:00–17:30 (บางแหล่งบอก 07:30–16:30) · Good Wish Garden 09:00–16:30",mtr:"สาย Kwun Tong ลงสถานี Wong Tai Sin ทางออก B2 เดิน 2–5 นาที",time:"1–1.5 ชั่วโมง",cost:"เข้าฟรี ธูปที่ขายนอกวัดราว HK$10–20 แปลเซียมซีตั้งแต่ HK$100",
+   steps:[["ไหว้องค์หวังต้าเซียนที่แท่นบูชาหลักด้านบนก่อน","ธรรมเนียมทั่วไปใช้ธูป 3 ดอก แต่ไม่มีแหล่งไหนยืนยันว่าวัดนี้กำหนดจำนวน"],
+     ["เดินลงไปที่ลานเทพเยว่เหล่าเพื่อขอเรื่องความรัก","ด้ายแดงแจกฟรีในวัด ไม่ต้องซื้อจากคนขายด้านนอก"],
+     ["แตะด้ายแดงที่เท้ารูปปั้นผู้ช่วยของเทพ",""],
+     ["ผูกด้ายเข้ากับเชือกแดงเส้นยาวที่โยงไปถึงเทพเยว่เหล่า แล้วอธิษฐาน","ระหว่างผูก ให้นิ้วที่จับด้ายอยู่ด้วยกันจนผูกเสร็จ ⚠️ ห้ามปล่อยให้ด้ายแดงหลุดมือเด็ดขาด (คลิป Spiritual Hong Kong ก็เตือนเรื่องนี้)"],
+     ["เสี่ยงเซียมซี (Kau Cim)","คุกเข่าเขย่ากระบอกจนไม้หล่นออกมา 1 อัน แล้วเอาเลขไปแลกเป็นใบเซียมซี"],
+     ["นำใบเซียมซีไปให้ซินแสในซุ้มแปลช่วยแปล","บางซุ้มมีป้ายภาษาอังกฤษ เว็บของวัดมีคำแปลให้อ่านฟรี"]],
+   src:[["Time Out","https://timeout.com/hong-kong/things-to-do/wong-tai-sin-temple"],["Gother (Yue Lao)","https://www.gother.com/en-us/travel-stories/hong-kong-temple-for-love"]]},
+  {id:"tinhau",n:"วัดทินหัว (เจ้าแม่ทับทิม) เหยาหม่าเต่ย",en:"Tin Hau Temple · Yau Ma Tei",tags:["money","work"],
+   why:"ไหว้ครบในวัดเดียว: เจ้าแม่ทินหัว (เจ้าแม่ทับทิม) เจ้าแม่กวนอิม และไฉ่ซิงเอี๊ย เน้นขอเรื่องการเงิน เจ้าแม่ทินหัวเป็นเทพธิดาแห่งท้องทะเล คนนิยมขอให้คุ้มครองการเดินทางและขอให้ค้าขายรุ่งเรือง ในวัดยังมีศาลเปาบุ้นจิ้น (Bao Gong) เทพแห่งความยุติธรรมด้วย วัดอยู่หัวถนน Temple Street เดินไปช้อปที่มงก๊กต่อได้",
+   hours:"ราว 08:00–17:00 (บางแหล่งบอกเปิด 09:00 วันอาทิตย์)",mtr:"สาย Tsuen Wan หรือ Kwun Tong ลงสถานี Yau Ma Tei ทางออก C เดินไม่ถึง 5 นาที วัดอยู่ที่หัวมุมถนน Temple St กับ Market St",time:"30 นาที",cost:"เข้าฟรี ราคาธูปยังยืนยันไม่ได้",
+   steps:[["เตรียมของก่อนไป","เหรียญและแบงก์ย่อยให้พอดี เพราะตู้หย่อนเงินไม่ทอน · แบงก์แดง (แบงก์ HK$100 เป็นสีแดง) ที่เลขท้ายเป็น 1, 2, 8 หรือ 9 ไว้ใช้ตอนขอโชคลาภกับไฉ่ซิงเอี๊ย"],
+     ["ซื้อธูปที่เคาน์เตอร์ในวัด",""],
+     ["ไหว้เจ้าแม่ทินหัว (องค์ประธานตรงกลาง)","บอกชื่อ นามสกุล ที่อยู่ และเรื่องที่ขอ แล้วปักธูป 3 ดอก (ตามบล็อก mthai)"],
+     ["ไหว้เจ้าแม่กวนอิม","ขอได้เรื่องเดียว และไม่ควรขอแทนคนอื่น (ตามรีวิว Trip.com) · ที่วัดเหยาหม่าเต่ย ห้องเจ้าแม่กวนอิมอยู่ทางซ้ายของวัดทินหัว"],
+     ["ขอโชคลาภกับไฉ่ซิงเอี๊ย (เทพเจ้าแห่งโชคลาภ)","ถือแบงก์แดงเลขท้าย 1, 2, 8 หรือ 9 ตั้งจิตอธิษฐานเรื่องโชคลาภ แล้วลูบแบงก์ที่เคราของเทพ (ตามรีวิว Trip.com) หลังจากนั้นคนนิยมเก็บแบงก์ไว้ในกระเป๋าสตางค์ ข้อนี้เป็นธรรมเนียมทั่วไป ไม่มีในรีวิว"],
+     ["ถ้าอยากเสริมการเงินเพิ่ม: ถวายก้อนทอง 5 ก้อน","ก้อนละ HK$10 เขียนชื่อ นามสกุล และวันเดือนปีเกิด (ตามบล็อก mthai)"],
+     ["ไหว้องค์อื่นในวัด","เช่น เปาบุ้นจิ้น (เทพแห่งความยุติธรรม) และเทพเมือง (Shing Wong)"],
+     ["เสี่ยงเซียมซี (ถ้าอยาก)",""]],
+   unc:"ขั้นตอนเรื่องเจ้าแม่กวนอิม ไฉ่ซิงเอี๊ย และก้อนทอง มาจากรีวิวคนไทยที่เก่าราว 2–3 ปี และรีวิวไม่ได้บอกชัดว่าเป็นวัดทินหัวแห่งไหน ที่วัดเหยาหม่าเต่ยมีห้องเจ้าแม่กวนอิมแน่นอน และมีแหล่งหนึ่งบอกว่ามีไฉ่ซิงเอี๊ยบนแท่นบูชาหลัก ถ้าหาองค์ไหนไม่เจอ ให้ถามเจ้าหน้าที่",
+   warn:"ถ้าอยากไปวัดทินหัวที่ใหญ่กว่านี้ มีอีกแห่งที่คอสเวย์เบย์ (สถานี Tin Hau ทางออก A1 เปิด 08:00–17:00) ไปต่อได้วันที่ 1 ม.ค. ก่อนช้อปที่คอสเวย์เบย์",
+   src:[["mthai","https://mthai.com/travel/361270.html"],["Trip.com (TH)","https://www.trip.com/moments/detail/hong-kong-38-120017250"],["Chinese Temples Committee","https://ctc.vicosys.com.hk/en/?p=13118"],["Trip.com","https://au.trip.com/travel-guide/hong-kong/yau-ma-tei-tin-hau-temple-87812/"],["SCMP","https://www.scmp.com/lifestyle/travel-leisure/article/1925189/hong-kongs-best-kept-secrets-tin-hau-temple-yau-ma-tei"]]},
+  {id:"manmo",n:"วัดหมันโหมว",en:"Man Mo Temple · Sheung Wan",tags:["work"],
+   why:"ไหว้เทพบุ๋น (Man Cheong) เทพแห่งการเรียนและการสอบ กับเทพบู๊ (Kwan Tai หรือเทพกวนอู) ที่คนไหว้ขอให้คุ้มครองและขอเรื่องธุรกิจ วัดนี้ขึ้นชื่อเรื่องธูปขดใหญ่ที่แขวนจากเพดาน",
+   hours:"08:00–18:00 ทุกวัน รวมวันหยุด",mtr:"สาย Island ลงสถานี Sheung Wan ทางออก A2 เดินถนน Hillier St แล้วขึ้น Ladder St ซึ่งเป็นทางชัน ไปเลขที่ 124–126 Hollywood Rd ใช้เวลา 10–15 นาที",time:"30 นาที",cost:"เข้าฟรี · ธูปก้าน HK$10–20 · ธูปขดเล็ก HK$50–100 · ขดใหญ่ HK$100–300",
+   steps:[["ซื้อธูปก้านหรือธูปขด",""],
+     ["ไหว้เทพบุ๋น ขอเรื่องการเรียนและการงาน",""],
+     ["ไหว้เทพบู๊ ขอให้คุ้มครองและขอเรื่องธุรกิจ",""],
+     ["ถ้าซื้อธูปขด ให้เขียนชื่อและคำขอบนป้าย แล้วให้เจ้าหน้าที่แขวน","ธูปจะเผาไหม้ต่อไปหลายวันจนถึงหลายสัปดาห์แทนเรา"]],
+   src:[["Time Out","https://www.timeout.cat/hong-kong/things-to-do/man-mo-temple"],["Little Island Takara","https://littleislandtakara.com/man-mo-temple-hong-kong/"]]},
+  {id:"lovers",n:"หินแห่งความรัก",en:"Lover's Rock (Yan Yuen Shek) · Bowen Road",tags:["love"],
+   why:"ก้อนหินบนเนินเขาที่ผู้หญิงนิยมมาขอเรื่องความรัก คู่ครอง และขอลูก ช่วงที่คนมาเยอะที่สุดคือเทศกาลแห่งความรักจีน (Qixi) ไม่ตรงกับทริปนี้",
+   hours:"เป็นจุดกลางแจ้ง ไม่มีเวลาเปิดปิดที่ยืนยันได้ ควรไปตอนกลางวัน",mtr:"มินิบัสสีเขียวสาย 24A จาก Admiralty ไปสุดสาย Shiu Fai Terrace แล้วเดินขึ้นทางหลังหมู่บ้าน หรือเดินจาก Wan Chai Gap Rd ไปตาม Bowen Rd ราว 600 เมตร",time:"1–1.5 ชั่วโมง รวมเดินขึ้นเนิน",cost:"ฟรี",
+   steps:[["ใส่รองเท้าที่เดินสบาย","ทางเป็นเนินขึ้นเขา"],["อธิษฐานที่ก้อนหิน","มีรายงานว่ามีแท่นบูชาเล็กๆ และธูปที่จุดไว้ แต่ยังยืนยันขั้นตอนการไหว้ที่แน่นอนไม่ได้ ให้ดูหน้างาน"]],
+   warn:"ถ้าเวลาไม่พอหรือเหนื่อย ไปขอความรักที่ลานเทพเยว่เหล่าในวัดหวังต้าเซียนแทนได้",
+   src:[["Lonely Planet","https://www.lonelyplanet.com/points-of-interest/lovers-rock/364197"],["Drone & SLR","https://droneandslr.com/travel-blog/hong-kong/lovers-rock-hike/"]]},
+  {id:"tszshan",n:"วัดฉือซาน เจ้าแม่กวนอิม 76 เมตร",en:"Tsz Shan Monastery · Tai Po",tags:["money","work","love"],
+   why:"เจ้าแม่กวนอิมองค์ใหญ่สีขาว สูง 76 เมตร วัดสงบมาก ต้องจองก่อนเข้า วัดนี้ไม่จุดธูป ใช้การถวายน้ำแทน",
+   hours:"ราว 09:30–17:00 แต่แต่ละแหล่งบอกเวลาไม่ตรงกัน วันปิดก็ยังไม่ชัด (จันทร์ พุธ หรือพฤหัส) ให้เช็คในหน้าจอง",mtr:"สาย East Rail ลงสถานี Tai Po Market แล้วนั่งแท็กซี่ 10–15 นาที ประมาณ HK$70 หรือนั่งมินิบัส 20T",time:"ราว 2 ชั่วโมง เข้าเป็นรอบ",cost:"ฟรี แต่ต้องจองล่วงหน้า",
+   steps:[["จองออนไลน์ที่ registration.tszshan.org","จองด้วยชื่อจริง รับวันละ 400 คน จองได้ล่วงหน้าประมาณ 1 เดือน วันใหม่เปิดทุกวัน 8:00 จองได้ไม่เกิน 6 คนต่อครั้ง"],
+     ["แต่งกายตามกฎ","เสื้อต้องมีแขน กางเกงหรือกระโปรงยาวอย่างน้อยถึงน่อง ถ้าแต่งไม่ถึง ที่ประตูมีผ้าให้ยืมคลุม"],
+     ["นำอีเมลยืนยันการจองไปด้วย",""],
+     ["ทำพิธีถวายน้ำที่องค์เจ้าแม่กวนอิม","ยังยืนยันขั้นตอนที่แน่นอนไม่ได้ ให้ทำตามป้ายหรือเจ้าหน้าที่"],
+     ["เดินชมวัดอย่างเงียบๆ","ห้ามนำเนื้อสัตว์ เหล้า หรือบุหรี่เข้าวัด ห้ามถ่ายรูปในวิหารหลัก และไม่มีที่ฝากกระเป๋า"]],
+   warn:"Time Out เขียนว่าผู้เข้าชมต้องอายุ 18 ปีขึ้นไป · ถ้าจะไปวันที่ 2 ม.ค. หน้าจองน่าจะเปิดราว 2–3 ธ.ค.",
+   src:[["Tsz Shan (official)","https://tszshanmuseum.org/en/about"],["Time Out booking guide","https://www.timeout.com/hong-kong/things-to-do/tsz-shan-monastery-guide-hong-kong-booking"],["Trip.com HK","https://hk.trip.com/blog/tszshan-monastery/"]]},
+  {id:"amah",n:"วัดอาม่า (เจ้าแม่ทับทิม) · มาเก๊า",en:"A-Ma Temple · Macau",tags:["money","work"],
+   why:"วัดที่เก่าแก่ที่สุดในมาเก๊า สร้างราวปี 1488 และเป็นมรดกโลก UNESCO ไหว้เจ้าแม่ทับทิม (มาจ้อ) คนนิยมขอให้คุ้มครองการเดินทาง และขอเรื่องโชคลาภ การงาน และการเงิน",
+   hours:"ราว 07:00–18:00 (บางแหล่งบอก 08:00) ไปหลัง 08:00 ชัวร์สุด",mtr:"แท็กซี่จากโรงแรม (แนะนำ บอกคนขับว่า 媽閣廟) · หรือเดินจาก Senado Square 15–20 นาที",time:"45 นาที",cost:"เข้าฟรี ธูปราว MOP 10–20 (เป็นเงินทำบุญ)",
+   steps:[["หยอดเงินทำบุญแล้วรับธูปที่ทางเข้า",""],["จุดธูป","ถ้าไฟติดที่ธูป ให้สะบัดดับ ห้ามเป่า"],["ยกธูปไว้ระดับหน้าผากแล้วโค้ง 3 ครั้ง",""],["บอกชื่อ วันเกิด แล้วค่อยบอกคำขอ",""],["ปักธูปในกระถาง แล้วเดินไหว้ศาลอื่นที่อยู่ไล่ขึ้นไปตามเนิน",""],["ลูบแบงก์ที่หินสลักรูปเรือสำเภา ขอโชคลาภ","ใช้แบงก์ที่เลขบนแบงก์ไม่มีเลข 4 ลูบไปตามรูปเรือ ตั้งแต่หางเรือไปจนถึงหัวเรือ (ตามคลิปคนไทยที่ไปวัดนี้) หินก้อนใหญ่อยู่ที่ลานวัด เห็นรูปเรือสลักทาสีแดงเหลือง · เตรียมแบงก์ไว้ตั้งแต่ที่โรงแรม"]],
+   unc:"ยังไม่พบลำดับการไหว้เฉพาะของวัดนี้ ขั้นตอนข้างบนเป็นธรรมเนียมทั่วไปของวัดจีน",
+   warn:"ในวัดเป็นบันไดชัน ใส่รองเท้าที่เดินสบาย · ร้าน A Lorcha (ได้ Bib Gourmand) อยู่ข้างวัด กินมื้อเที่ยงต่อได้",
+   src:[["Prachachat","https://www.prachachat.net/hilight-prachachat/news-1517963"],["Nomado","https://www.nomadotravel.app/en/attractions/a-ma-temple"]]},
+  {id:"samkai",n:"วัดซามไกวุยกุน (เทพกวนอู + ไฉ่ซิ่งเอี๊ยะ) · มาเก๊า",en:"Sam Kai Vui Kun (Kuan Tai Temple) · Macau",tags:["money","work"],
+   why:"วัดเล็กที่สร้างตั้งแต่ปี 1750 อยู่ติด Senado Square ไหว้เทพกวนอู (Kuan Tai) และไฉ่ซิ่งเอี๊ยะ เทพเจ้าแห่งโชคลาภ เดิมเป็นที่ไหว้ของสมาคมพ่อค้า จึงเหมาะกับคนขอเรื่องการงาน ธุรกิจ และการเงิน",
+   hours:"ยังไม่พบเวลาเปิดที่ยืนยันได้",mtr:"เดินจาก Senado Square ไม่กี่นาที",time:"20–30 นาที",cost:"เข้าฟรี",
+   steps:[["ซื้อหรือรับธูปในวัด",""],["ไหว้เทพกวนอู ขอเรื่องการงานและธุรกิจ",""],["ไหว้ไฉ่ซิ่งเอี๊ยะ ขอเรื่องโชคลาภและการเงิน","บอกชื่อ วันเกิด แล้วค่อยบอกคำขอ"]],
+   unc:"ยังไม่พบขั้นตอนเฉพาะของวัดนี้ ขั้นตอนข้างบนเป็นธรรมเนียมทั่วไป",
+   src:[["Wikipedia","https://en.wikipedia.org/wiki/Sam_Kai_Vui_Kun"]]},
+  {id:"kuniam",n:"วัดเจ้าแม่กวนอิม (Kun Iam Tong) · มาเก๊า",en:"Kun Iam Tong · Macau",tags:["money","love"],
+   why:"วัดเจ้าแม่กวนอิมเก่าแก่ตั้งแต่ศตวรรษที่ 17 ยังมีคนมาไหว้ตลอด บทความไทยปี 2026 แนะนำให้มาขอเรื่องการเงิน และมีตำนาน \"ต้นไม้คู่รัก\" เรื่องความรัก แต่บางแหล่งบอกว่าต้นไม้นี้อยู่ที่วัด Lin Fung ใกล้ๆ",
+   hours:"ราว 07:00/07:30–17:30",mtr:"แท็กซี่ (แนะนำ บอกคนขับว่า 普濟禅院) จาก Senado ราว 5–10 นาที",time:"30–45 นาที",cost:"เข้าฟรี",
+   steps:[["ซื้อธูปในวัด",""],["จุดธูปไหว้ที่กระถางด้านหน้า",""],["เข้าไปไหว้เจ้าแม่กวนอิม","ขอได้เรื่องเดียว ไม่ขอแทนคนอื่น ตามความเชื่อเดียวกับวัดทินหัว"],["บอกชื่อ วันเกิด แล้วค่อยบอกคำขอ แล้วปักธูป",""]],
+   unc:"ยังไม่พบขั้นตอนเฉพาะของวัดนี้ · พิธียืมเงินเจ้าแม่กวนอิมจัดวันที่ 26 เดือน 1 ตามปฏิทินจีน ไม่ตรงกับทริปนี้",
+   src:[["Thairath","https://en.thairath.co.th/lifestyle/travel/2916957"],["Macau Lifestyle","https://macaulifestyle.com/culture/kun-iam-temple/"]]},
+  {id:"lamtsuen",n:"ต้นไม้ขอพรลัมซุน",en:"Lam Tsuen Wishing Trees · Tai Po",tags:["love","money","work"],
+   why:"เขียนคำขอบนกระดาษแล้วผูกกับราวไม้ หรือโยนส้มพลาสติกให้ไปค้างบนต้นไม้เทียม อยู่แถวเดียวกับวัดฉือซาน ไปต่อกันได้",
+   hours:"ประมาณ 09:00–17:00 (ยังยืนยันไม่ได้)",mtr:"จาก Tai Po Market ทางออก A3 นั่งรถเมล์ 64K ไปป้าย Fong Ma Po หรือจาก Tai Wo ทางออก A นั่งมินิบัส 25K",time:"30–45 นาที",cost:"เข้าฟรี ส้มพลาสติกยังไม่รู้ราคา",
+   steps:[["ซื้อกระดาษคำขอหรือส้มพลาสติก",""],["เขียนชื่อและคำขอ",""],["ผูกกับราวไม้ หรือโยนส้มให้ไปค้างบนต้นไม้เทียม",""]],
+   src:[["Lonely Planet","https://www.lonelyplanet.com/points-of-interest/lam-tsuen-wishing-tree/364355"]]}
+];
+
+const FOOD = [
+  {id:"lhl",cat:"dimsum",n:"Lin Heung Lau",sub:"ติ่มซำรถเข็นแบบดั้งเดิม · Sheung Wan",mtr:"Sheung Wan ทางออก B",hours:"ควรไปเช้า 7–9 โมง",price:"HK$150–250/คน",order:"ซาลาเปาเม็ดบัว, ซาลาเปาไก่ลูกใหญ่, ขนมจีบตับหมู",note:"ย้ายจากเซ็นทรัลมาเปิดที่อาคาร Tung Ning, 249-253 Des Voeux Rd Central เมื่อ 11 พ.ค. 2026 ต้องนั่งรวมโต๊ะกับคนอื่นและลุกไปหยิบติ่มซำจากรถเข็นเอง อย่าสับสนกับร้าน Lin Heung Kui ซึ่งเป็นคนละเจ้า",k:"รถเข็น ซาลาเปา ขนมจีบ ดั้งเดิม",src:"https://www.timeout.com/hong-kong/news/historic-tea-house-lin-heung-lau-has-relocated-to-sheung-wan-051326"},
+  {id:"maxim",cat:"dimsum",n:"City Hall Maxim's Palace",sub:"ห้องโถงใหญ่ รถเข็น วิวอ่าว · Central",mtr:"Central หรือ Hong Kong",hours:"วันธรรมดา ~11:00–15:00 · อาทิตย์และวันหยุดเปิดตั้งแต่ 9:00",price:"จานละ HK$45–65 เฉลี่ย HK$200–300/คน",order:"ติ่มซำจากรถเข็น",note:"มื้อกลางวันไม่รับจอง ต้องรับบัตรคิวหน้าร้าน ควรไปก่อนร้านเปิด โทร 2521 1303",k:"รถเข็น วิว",src:"https://www.timeout.com/hong-kong/restaurants/city-hall-maxims-palace"},
+  {id:"thw",cat:"dimsum",n:"Tim Ho Wan",sub:"ซาลาเปาหมูแดงอบที่ดังที่สุด · Sham Shui Po",mtr:"Sham Shui Po",hours:"~10:00–21:30",price:"HK$100–150/คน",order:"ซาลาเปาหมูแดงอบ (3 ลูก HK$32–38), ฮะเก๋า, ก๋วยเตี๋ยวหลอด",note:"ได้ Michelin Bib Gourmand ปี 2026 ไม่รับจอง ไม่มีรถเข็น วันหยุดคิวยาว",k:"หมูแดง ซาลาเปา ฮะเก๋า มิชลิน ถูก",src:"https://guide.michelin.com/hk/en/hong-kong-macau/tim-ho-wan-sham-shui-po/restaurant"},
+  {id:"onedim",cat:"dimsum",n:"One Dim Sum",sub:"ติ่มซำราคาเป็นมิตร · Prince Edward",mtr:"Prince Edward",hours:"~09:00–23:00",price:"HK$100–150/คน",order:"สั่งจากใบเมนู",note:"เคยได้ดาวมิชลินช่วงปี 2012–13 ไม่มีรถเข็น คิวยาว",k:"ถูก",src:"https://openrice.com/en/hongkong/restaurant/prince-edward-one-dim-sum/18164"},
+  {id:"dimdim",cat:"dimsum",n:"Dim Dim Sum",sub:"ซาลาเปารูปตัวการ์ตูนน่ารัก · Jordan / Mong Kok",mtr:"Jordan หรือ Mong Kok (106 Tung Choi St)",hours:"~10:00–23:00",price:"เข่งละ HK$28–48 เฉลี่ย HK$70–110/คน",order:"ซาลาเปาทรงต่างๆ",note:"สาขามงก๊กอยู่ใกล้ Ladies' Market เหมาะกินหลังช้อป",k:"น่ารัก ถูก มงก๊ก",src:"https://timeout.com/hong-kong/restaurants/dim-dim-sum-jordan"},
+  {id:"lukyu",cat:"dimsum",n:"Luk Yu Tea House",sub:"โรงน้ำชาสไตล์ยุค 1930 · Central",mtr:"Central ทางออก D2",hours:"07:00–22:00 ติ่มซำถึงราว 16:00",price:"จานละ HK$40–92 + ค่าชา เฉลี่ย HK$300+/คน",order:"ติ่มซำคลาสสิก",note:"ได้ Michelin Selected พนักงานบริการแบบเป็นทางการและห้วนนิดหน่อย จองได้ทางโทรศัพท์ 2523 5464",k:"คลาสสิก โรงน้ำชา",src:"https://guide.michelin.com/us/en/hong-kong-region/hong-kong/restaurant/luk-yu-tea-house"},
+  {id:"lkh",cat:"dimsum",n:"Lung King Heen",sub:"มิชลิน 2 ดาว ในโรงแรม Four Seasons · Central",mtr:"Hong Kong",hours:"เสาร์-อาทิตย์และวันหยุด 11:30–15:00",price:"เซ็ตกลางวันวันธรรมดา ~HK$485 · สั่งตามเมนู HK$600–900/คน",order:"ชุดติ่มซำ",note:"ต้องจองล่วงหน้าหลายสัปดาห์ โดยเฉพาะวันที่ 1–2 ม.ค.",k:"หรู มิชลิน ฉลอง",src:"https://www.fourseasons.com/hongkong/dining/restaurants/lung_king_heen/lung_king_heen_weekend_dim_sum_lunch"},
+  {id:"flm",cat:"dimsum",n:"Fook Lam Moon",sub:"กวางตุ้งคลาสสิก มิชลิน 1 ดาว · Wan Chai",mtr:"Wan Chai",hours:"มื้อกลางวัน",price:"HK$500+/คน",order:"ติ่มซำมื้อกลางวัน",note:"ต้องจอง",k:"หรู มิชลิน",src:"https://guide.michelin.com/us/en/hong-kong-region/hong-kong/restaurant/fook-lam-moon-wan-chai"},
+  {id:"yatlok",cat:"local",n:"Yat Lok ห่านย่าง",sub:"มิชลิน 1 ดาว · Central",mtr:"Central ทางออก D2 (34-38 Stanley St)",hours:"~10:00–21:00 วันหยุดร้านยังไม่ชัด",price:"HK$100–150/คน",order:"ข้าวหน้าน่องห่านย่าง หรือเส้นไหล่ฝัน",note:"ไม่รับจอง อาจรับแต่เงินสด อยู่ใกล้ Luk Yu กับ Tai Cheong",k:"ห่าน ห่านย่าง มิชลิน ข้าว",src:"https://guide.michelin.com/hk/en/hong-kong-region/hong-kong/restaurant/yat-lok"},
+  {id:"kams",cat:"local",n:"Kam's Roast Goose",sub:"ห่านย่าง · Wan Chai",mtr:"Wan Chai (Hennessy Rd)",hours:"~11:30–21:30",price:"HK$100–200/คน",order:"ห่านย่าง",note:"มีแค่ราว 30 ที่นั่ง คิว 30–60 นาที ควรมาก่อน 11:30 หรือช่วง 14:00–17:00",k:"ห่าน ห่านย่าง",src:"https://www.willflyforfood.net/yat-lok-vs-kams-two-contenders-for-hong-kongs-best-roast-goose/"},
+  {id:"maks",cat:"local",n:"Mak's Noodle vs Tsim Chai Kee",sub:"บะหมี่เกี๊ยวกุ้ง 2 ร้านตรงข้ามกัน · Central",mtr:"Central (77 และ 98 Wellington St)",hours:"กลางวัน–ค่ำ",price:"ชามละ HK$50–70",order:"บะหมี่เกี๊ยวกุ้ง",note:"Mak's ชามเล็กแต่ละเอียด ส่วน Tsim Chai Kee เกี๊ยวลูกใหญ่ คนท้องถิ่นบอกว่าคุ้มกว่า",k:"เกี๊ยว บะหมี่ เส้น กุ้ง",src:"https://misstamchiak.com/hong-kong-maks-vs-tsim-chai-kee"},
+  {id:"australia",cat:"local",n:"Australia Dairy Company",sub:"ชาจันเต็ง (ร้านอาหารเช้าสไตล์ฮ่องกง) · Jordan",mtr:"Jordan (47-49 Parkes St)",hours:"มีข้อมูลว่าปิดวันพฤหัส (ยังยืนยันไม่ได้)",price:"HK$50–70/คน",order:"ไข่คนขนมปัง, มักกะโรนีซุป, พุดดิ้งนม",note:"รับแต่เงินสด บริการเร็วและห้วน ต้องนั่งรวมโต๊ะ",k:"ไข่ อาหารเช้า นม ชาจันเต็ง",src:"https://thebeat.asia/hong-kong/delish/the-tasty-sweet-history-of-the-australia-dairy-company-hong-kongs-favourite-cha-chaan-teng"},
+  {id:"kamwah",cat:"sweet",n:"Kam Wah Cafe",sub:"ขนมปังสับปะรดใส่เนย + ชานม · Prince Edward",mtr:"Prince Edward (47 Bute St)",hours:"เปิด 06:30",price:"HK$40–60",order:"ขนมปังสับปะรดใส่เนย (Pineapple bun), ชานมฮ่องกง",note:"ถ้านั่งกินในร้านต้องสั่งเครื่องดื่มด้วย",k:"ขนมปัง ชานม สับปะรด อาหารเช้า",src:"https://www.discoverhongkong.com/eng/interactive-map/kam-wah-cafe.html"},
+  {id:"taicheong",cat:"sweet",n:"Tai Cheong Bakery",sub:"ทาร์ตไข่ · Central",mtr:"Central (35 Lyndhurst Terrace)",hours:"~07:30–21:00 อาทิตย์และวันหยุดเปิด 08:30",price:"ชิ้นละ HK$10–13",order:"ทาร์ตไข่",note:"ส่วนใหญ่รับแต่เงินสด",k:"ทาร์ตไข่ ขนม",src:"https://timeout.com/hong-kong/restaurants/tai-cheong-bakery"},
+  {id:"makmankee",cat:"local",n:"Mak Man Kee 麥文記",sub:"บะหมี่เกี๊ยว · Jordan",mtr:"Jordan (51 Parkes St) ถนนเดียวกับ Australia Dairy",hours:"มื้อเที่ยงถึงค่ำ",price:"ชามละ ~HK$50–70",order:"บะหมี่เกี๊ยวกุ้ง",note:"ได้ Michelin Bib Gourmand มาตั้งแต่ปี 2024 · Google 4.1",k:"บะหมี่ เกี๊ยว เส้น กุ้ง มิชลิน",src:"https://guide.Michelin.com/tr/en/hong-kong-region/hong-kong/restaurant/mak-man-kee"},
+  {id:"hohungkee",cat:"local",n:"Ho Hung Kee 何洪記",sub:"บะหมี่เกี๊ยวร้านแรกที่ได้ดาวมิชลิน · Causeway Bay",mtr:"Causeway Bay",hours:"กลางวัน–ค่ำ",price:"~HK$60–100",order:"บะหมี่เกี๊ยวกุ้ง เส้นทำจากไข่เป็ด",note:"",k:"บะหมี่ เกี๊ยว เส้น กุ้ง มิชลิน",src:"https://guide.michelin.com/hk/en/best-of/best-wonton-noodles-hong-kong"},
+  {id:"kaukee",cat:"local",n:"Kau Kee 九記",sub:"ก๋วยเตี๋ยวเนื้อตุ๋น · Central",mtr:"Central / Sheung Wan",hours:"ยังไม่ได้เช็คว่าร้านปิดวันไหน",price:"~HK$60–100",order:"ก๋วยเตี๋ยวเนื้อตุ๋นซุปใส, เนื้อตุ๋นแกงกะหรี่",note:"ข้อมูลเมนูจากบทความปี 2019",k:"ก๋วยเตี๋ยว เนื้อ เส้น แกงกะหรี่",src:"https://guide.michelin.com/mo/en/article/dining-out/10-bib-gourmand-noodle-restaurants-hong-kong"},
+  {id:"kitchenone",cat:"local",n:"Kitchen One Roast Goose",sub:"ห่านย่าง คะแนนรีวิวสูง · Causeway Bay",mtr:"Causeway Bay",hours:"ตามเวลาร้าน",price:"~HK$100–200/คน",order:"ห่านย่าง",note:"TripAdvisor 4.7 แต่มีคนรีวิวแค่ 21 คน · อยู่ใกล้ Kam's ถ้ายังไหว สั่งจากทั้งสองร้านมาเทียบกันได้",k:"ห่าน ห่านย่าง",src:"https://www.tripadvisor.com/Restaurant_Review-g294217-d23333437-Reviews-Kitchen_One_Roast_Goose_CWB-Hong_Kong.html"},
+  {id:"mammy",cat:"sweet",n:"Mammy Pancake",sub:"วาฟเฟิลไข่ (เกาเจ๋ย) ที่ดังที่สุด · หลายสาขา",mtr:"หลายสาขา เช่น ย่านจิมซาจุ่ยและมงก๊ก",hours:"ตามสาขา",price:"~HK$30–50",order:"วาฟเฟิลไข่ รสออริจินัล ชาเอิร์ลเกรย์ งาขาว มัทฉะ หรือช็อกชิพ",note:"สำหรับเคนจัง 🍰",k:"วาฟเฟิล ขนม ของหวาน เคนจัง",src:"https://www.cathaypacific.com/cx/en_CA/inspiration/dining/top-spots-hong-kong-egg-waffles.html"},
+  {id:"yeeshun",cat:"sweet",n:"Yee Shun Milk Company 義順",sub:"นมสองชั้น · Causeway Bay",mtr:"Causeway Bay",hours:"ตามเวลาร้าน",price:"~HK$40–50",order:"นมสองชั้น (double skin milk) สั่งได้ทั้งร้อนและเย็น",note:"เป็นร้านขนมหวานเก่าแก่ที่สุดร้านหนึ่ง",k:"นม พุดดิ้ง ขนม ของหวาน เคนจัง",src:"https://timeout.com/hong-kong/restaurants/the-ultimate-guide-to-classic-hong-kong-desserts"},
+  {id:"huilaushan",cat:"sweet",n:"Hui Lau Shan 許留山",sub:"ของหวานมะม่วง · สาขาราว 50 แห่ง",mtr:"มีทั่วเมือง",hours:"ตามสาขา",price:"~HK$40–60",order:"มะม่วงโพเมโลสาคู",note:"",k:"มะม่วง ขนม ของหวาน เคนจัง",src:"https://trip.com/blog/the-best-places-to-try-famous-hong-kong-desserts"},
+  {id:"lordstow",cat:"macau",n:"Lord Stow's Bakery",sub:"ทาร์ตไข่โปรตุเกสต้นตำรับ · โคโลอาน มาเก๊า",mtr:"Rua do Tassara หมู่บ้านโคโลอาน (มีสาขาหมู่บ้านไท่ไปด้วย)",hours:"สาขาโคโลอาน 07:00–21:00 · สาขาไท่ไป ~10:00–21:00",price:"~MOP 12–14/ชิ้น (ราคายังไม่ยืนยัน)",order:"ทาร์ตไข่",note:"รับแต่เงินสด · ซื้อกลับ",k:"ทาร์ตไข่ ขนม ของหวาน เคนจัง มาเก๊า",src:"https://guide.michelin.com/en/macau-region/macau/restaurant/lord-stow-s-bakery-rua-do-tassara"},
+  {id:"margaret",cat:"macau",n:"Margaret's Café e Nata",sub:"ทาร์ตไข่ร้านดังอีกร้าน · ใกล้ Senado Square",mtr:"ใกล้ Senado Square / Grand Lisboa",hours:"ปิดวันพุธ · เวลาเปิดเป็นข้อมูลเก่า (ปี 2017)",price:"–",order:"ทาร์ตไข่",note:"คิวยาว",k:"ทาร์ตไข่ ขนม เคนจัง มาเก๊า",src:"https://vymaps.com/MO/Margaret-s-Caf-e-Nata-24/"},
+  {id:"porkbun",cat:"macau",n:"Tai Lei Loi Kei 大利來記",sub:"ขนมปังหมูชอป · หมู่บ้านไท่ไป",mtr:"หมู่บ้านไท่ไป (Taipa Village)",hours:"แต่ละแหล่งบอกไม่ตรงกัน ควรไปช่วงบ่ายต้นๆ",price:"~MOP 30–40",order:"ขนมปังหมูชอป",note:"",k:"หมู ขนมปัง มาเก๊า",src:"https://www.taipavillagemacau.com/directory/cafe-dai-lei-loi-kei/"},
+  {id:"koikei",cat:"macau",n:"Koi Kei 鉅記",sub:"คุกกี้อัลมอนด์ หมูแผ่น ของฝาก",mtr:"ถนน Rua do Cunha และแถวโบสถ์เซนต์ปอล",hours:"~10:00–23:00",price:"–",order:"คุกกี้อัลมอนด์ หมูแผ่น",note:"มักมีให้ชิมฟรี",k:"คุกกี้ ของฝาก ขนม มาเก๊า",src:"https://www.taipavillagemacau.com/"},
+  {id:"lorcha",cat:"macau",n:"A Lorcha",sub:"อาหารโปรตุเกส มาเก๊า · ข้างวัดอาม่า",mtr:"ข้างวัดอาม่า",hours:"มื้อเที่ยงและเย็น",price:"$$",order:"อาหารโปรตุเกส มาเก๊า",note:"ได้ Michelin Bib Gourmand ปี 2026 · ช่วงวันหยุดควรจอง",k:"โปรตุเกส มาเก๊า มิชลิน",src:"https://macaonews.org/?p=103876"},
+  {id:"macaudimsum",cat:"macau",n:"ติ่มซำหรูในมาเก๊า",sub:"Wing Lei (Wynn) · Jade Dragon (City of Dreams) · Imperial Court (MGM) · Palace Garden (Grand Lisboa Palace)",mtr:"ในโรงแรมคาสิโน",hours:"มื้อกลางวัน",price:"~MOP 400–800+/คน",order:"ติ่มซำมื้อกลางวัน",note:"ร้านที่ได้ดาวมิชลิน Palace Garden เพิ่งได้ 1 ดาวในปี 2026 · ช่วงวันหยุดต้องจองล่วงหน้า",k:"ติ่มซำ หรู มิชลิน มาเก๊า",src:"https://guide.michelin.com/sg/en/article/michelin-guide-ceremony/hong-kong-and-macau-full-selection-release-2026"},
+  {id:"kaikai",cat:"sweet",n:"Kai Kai Dessert",sub:"ของหวานกวางตุ้ง · Jordan",mtr:"Jordan (Ning Po St)",hours:"ช่วงค่ำ",price:"~HK$45",order:"มะม่วงโพเมโลสาคู, เต้าฮวย, ซุปหวาน",note:"",k:"ของหวาน มะม่วง เต้าฮวย",src:"https://www.tatlerasia.com/dining/food/best-cantonese-desserts-hong-kong-food"}
+];
+
+const SHOP = [
+  {id:"cotai",n:"Cotai มาเก๊า",sub:"Shoppes at Venetian / Londoner · Galaxy Promenade",mtr:"ในโรงแรมย่าน Cotai มีรถชัตเติลฟรี",hours:"~10:00–23:00",what:"ห้างแบรนด์เนมในโรงแรม คลองและเรือกอนโดลาใน Venetian · โชว์น้ำพุ Wynn Palace ฟรีทุก 20–30 นาทีตอนค่ำ และกระเช้า SkyCab ฟรี",note:"ช่วง 5 ธ.ค. – 10 ม.ค. มีงานไฟ Light up Macao",k:"ห้าง แบรนด์เนม มาเก๊า ไฟคริสต์มาส"},
+  {id:"sport",n:"เสื้อผ้า รองเท้ากีฬา",sub:"Nike · On · lululemon",mtr:"Citygate Outlets (ตงชง) · Sneakers Street (มงก๊ก) · ห้างใหญ่",hours:"ตามห้าง",what:"Nike ซื้อที่ฮ่องกงคุ้ม เพราะมีเอาท์เล็ตและรุ่นที่ขายเฉพาะในเอเชีย · On Cloudmonster 3 ราคา HK$1,690 (~7,400 บาท)",note:"ก่อนไป จดราคา On กับ lululemon ในเว็บไทยไว้ ตอนอยู่ฮ่องกงถ้าถูกกว่าเกิน 10% ค่อยซื้อ · ราคาที่ญี่ปุ่นมักถูกสุด",k:"กีฬา รองเท้า nike on lululemon"},
+  {id:"tst",n:"จิมซาจุ่ย (TST)",sub:"Harbour City · K11 Musea · Chow Tai Fook flagship",mtr:"Tsim Sha Tsui / East TST",hours:"~10:00–22:00",what:"Harbour City มีกว่า 700 ร้าน ทั้งแบรนด์เนม แบรนด์ระดับกลาง และแบรนด์ญี่ปุ่น · K11 Musea เน้นแบรนด์ดีไซน์ มี Kee Wah ที่ชั้น B2 · Chow Tai Fook สาขาเรือธงเปิดใหม่ที่ถนน Canton Rd",note:"วันที่ 31 ธ.ค. Harbour City ปิดโซน Christmas Town ตั้งแต่ 16:00 เพื่อเตรียมงานเคาท์ดาวน์",k:"ห้าง แบรนด์เนม ทอง"},
+  {id:"jenny",n:"Jenny Bakery คุกกี้เนย",sub:"ของฝากยอดฮิต",mtr:"TST: Mirador Mansion 62 Nathan Rd · Sheung Wan: 15 Wing Wo St",hours:"10:00–19:00",what:"คุกกี้เนยกล่องเหล็ก",note:"รับแต่เงินสด ระวังร้านปลอมที่ใช้ชื่อ Jenny สาขาเชิงหว่านคิวสั้นกว่า",k:"คุกกี้ ของฝาก เงินสด"},
+  {id:"keewah",n:"Kee Wah Bakery",sub:"ขนมเปี๊ยะ ทองม้วน กล่องของขวัญ",mtr:"K11 Musea, IFC, สนามบิน",hours:"ตามเวลาห้าง",what:"ขนมเปี๊ยะ (wife cake), ทองม้วน, กล่องลายรถราง รถเมล์ เรือเฟอร์รี่",note:"มีสาขาที่สนามบิน ซื้อตอนขากลับได้",k:"ขนม ของฝาก ขนมเปี๊ยะ"},
+  {id:"pharm",n:"ร้านขายยา Mannings / Watsons / Sasa",sub:"ยาสามัญยอดฮิต",mtr:"มีทุกย่าน สาขาเยอะสุดที่มงก๊กและคอสเวย์เบย์",hours:"ตามสาขา",what:"ยาเม็ดปอฉ่าย (10 ขวด ~HK$45), ยาหม่องเสือ, น้ำมันวู้ดล็อก, น้ำมันดอกไม้ขาว, น้ำมันปอซัมออน · Sasa เน้นเครื่องสำอาง",note:"",k:"ยา น้ำมัน ยาหม่อง เครื่องสำอาง"},
+  {id:"mk",n:"มงก๊ก",sub:"Ladies' Market · Sneakers Street · Langham Place",mtr:"Mong Kok (Ladies' Market ทางออก E2, Langham Place ทางออก C3)",hours:"Ladies' Market ~12:00–23:00 · Sneakers St ~10:00/12:00–22:00",what:"Ladies' Market ขายเสื้อผ้าและของที่ระลึกราคาถูก (ต่อราคาได้ ของปลอมเยอะ) · Sneakers Street ราคาตายตัว มีรุ่นที่ขายเฉพาะในเอเชีย",note:"",k:"ตลาด รองเท้า ถูก ต่อราคา"},
+  {id:"cwb",n:"คอสเวย์เบย์",sub:"Times Square · Sogo · Hysan Place",mtr:"Causeway Bay (Times Square ทางออก A, Sogo ทางออก D)",hours:"~10:00–22:00",what:"Sogo เป็นห้างญี่ปุ่น มีเครื่องสำอางและของใช้ในบ้าน · Hysan Place มีแบรนด์วัยรุ่นและร้านหนังสือ Eslite",note:"ค่ำวันหยุดคนแน่นมาก",k:"ห้าง ญี่ปุ่น เครื่องสำอาง"},
+  {id:"citygate",n:"Citygate Outlets",sub:"เอาท์เล็ตใกล้สนามบิน · Tung Chung",mtr:"Tung Chung",hours:"~10:00–22:00",what:"Nike, Adidas, Coach, Michael Kors, Kate Spade, Hugo Boss, Max Mara ราคาลด",note:"แวะได้วันที่ 3 ม.ค. ก่อนขึ้นเครื่อง ฝากกระเป๋าไว้ แล้วนั่งแท็กซี่หรือรถเมล์ไปสนามบินราว 15 นาที",k:"เอาท์เล็ต แบรนด์ ลดราคา"},
+  {id:"gold",n:"ทอง Chow Tai Fook",sub:"ซื้อทอง",mtr:"สาขาเรือธงที่ Canton Rd, TST",hours:"ตามเวลาห้าง",what:"ทองรูปพรรณ",note:"ฮ่องกงไม่มีภาษีขาย แต่ Chow Tai Fook เปิดสาขาที่สยามพารากอนแล้วเมื่อ ม.ค. 2026 ควรเทียบราคาก่อนซื้อ",k:"ทอง"}
+];
+
+const DAYS = [
+  {d:"26",dow:"ส.",c:"var(--plum)",title:"ลงฮ่องกง → W Macau",sub:"วันเดินทาง เช็คอิน ถ่ายรูปล็อบบี้ แล้วเดินเล่นเบาๆ",stops:[
+    ["ลงเครื่อง","รับรถโค้ชฟรีไปมาเก๊าในสนามบิน ไม่ต้องผ่าน ตม. ฮ่องกง","MGTO แจกฟรีถึง 31 ธ.ค. 2026 ใช้พาสปอร์ตกับบอร์ดดิ้งพาสเที่ยวบินวันเดียวกัน ที่นั่งจำกัด จองออนไลน์ได้","info:macaugo"],
+    ["ถึงมาเก๊า","🏨 เช็คอิน W Macau – Studio City (Cotai) แล้วพัก","รถชัตเติลฟรีของ Studio City จากด่านสะพาน หรือแท็กซี่ (เงินสด)","info:macaugo"],
+    ["ก่อนค่ำ","📸 ถ่ายรูปล็อบบี้ W Macau","ออกแบบโดย Zaha Hadid ธีมฮอลลีวูดยุค 50 ไฟสปอตไลต์แบบสตูดิโอ เพดานโค้งประดับไฟ มีบันไดสวยๆ",""],
+    ["ค่ำ","🛍️ เดินเล่น Venetian / Londoner","คลองเรือกอนโดลา ไฟคริสต์มาส กินมื้อเย็นในห้าง","shop:cotai"]]},
+  {d:"27",dow:"อา.",c:"var(--plum)",title:"มาเก๊าเมืองเก่า · วัด เดินเล่น ไฟเทศกาล",sub:"ไหว้วัด 2 แห่งที่อยู่ทางผ่าน เดินชมเมืองเก่า กลับไปพัก แล้วออกมาดูไฟ",stops:[
+    ["10:00","🙏 วัดอาม่า","ไหว้ขอโชคลาภ แล้วลูบแบงก์ที่ไม่มีเลข 4 ไปตามหินเรือสำเภา จากหางเรือไปหัวเรือ","temple:amah","แท็กซี่จากโรงแรม (เงินสด)"],
+    ["12:00","🍽️ มื้อเที่ยงแถวเมืองเก่า","ถ้าอยากกินอาหารโปรตุเกส ร้าน A Lorcha อยู่ข้างวัดอาม่า","food:lorcha"],
+    ["13:30","☕ Sei Kee Café 世記咖啡","ร้านกาแฟเก่าในตรอก ใกล้ Largo de Santo Agostinho เดินไป Senado ได้ (Google 4.1) · มีสาขาใกล้เซนต์ปอลด้วย · ⚠️ วันที่ 27 เป็นวันอาทิตย์ เช็คเวลาเปิดวันอาทิตย์ใน Google Maps ก่อน ถ้าปิด ย้ายไปเช้าวันที่ 28",""],
+    ["14:30","🚶 Senado Square + 🙏 วัดซามไกวุยกุน","วัดเล็กข้าง Senado ไหว้เทพกวนอูกับไฉ่ซิ่งเอี๊ยะ ใช้เวลา 15–20 นาที","temple:samkai"],
+    ["15:00","⛪ ซากโบสถ์เซนต์ปอล + ถนนขายขนม","ชิมคุกกี้อัลมอนด์กับหมูแผ่นตามทาง","food:koikei"],
+    ["16:00","😴 กลับโรงแรมพัก","",""],
+    ["19:00","✨ ไฟ Light up Macao","จัด 5 ธ.ค. – 10 ม.ค. มีตลาดคริสต์มาส","info:macaufun"]]},
+  {d:"28",dow:"จ.",c:"var(--plum)",title:"มาเก๊าวันสบาย · Cotai",sub:"ตื่นสาย ใช้เวลาในโรงแรม แล้วไปดูโชว์น้ำพุตอนค่ำ",stops:[
+    ["เช้า","😴 ตื่นสาย พักที่ W Macau","ถ่ายรูปในโรงแรมตอนกลางวัน แสงสวยคนน้อย ชิงช้าสวรรค์ Golden Reel ของ Studio City อยู่ตึกติดกัน",""],
+    ["11:00","🥪 หมู่บ้านไท่ไป · ถนนกิน Rua do Cunha","ขนมปังหมูชอป Tai Lei Loi Kei, คุกกี้อัลมอนด์และหมูแผ่น Koi Kei, ของกินเล่นสองข้างทาง · อยู่ติด Cotai นั่งแท็กซี่ไม่กี่นาที","food:porkbun","แท็กซี่จาก W Macau ~5–10 นาที (เงินสด)"],
+    ["13:00","🥧 ทาร์ตไข่ Lord Stow's ร้านต้นตำรับที่โคโลอาน","รับแต่เงินสด เปิด 07:00–21:00 เดินเล่นหมู่บ้านริมทะเลเงียบๆ · ถ้าอิ่มแล้วไม่อยากไปไกล ซื้อที่สาขาไท่ไปแทนได้เลย","food:lordstow","แท็กซี่จากไท่ไป ~10–15 นาที (เงินสด)"],
+    ["15:00","😴 กลับโรงแรมพัก","",""],
+    ["17:00","🚡 นั่งกระเช้า SkyCab ที่ Wynn Palace","กระเช้าฟรีวนรอบทะเลสาบ","shop:cotai"],
+    ["18:00","⛲ โชว์น้ำพุ Wynn Palace","โชว์ทุก 20–30 นาทีตอนค่ำ","shop:cotai"],
+    ["19:30","🍽️ ดินเนอร์ Casa Maquista","อาหารมาเก๊าดั้งเดิม (Macanese) ในบ้านเก่าอายุร้อยปีที่ Taipa Houses-Museum หมู่บ้านไท่ไป (203 Largo de Monte Carlo) วิวมองเห็น Cotai · ⚠️ Fodor's บอกว่าต้องจอง และวันธรรมดาไม่เปิดมื้อกลางวัน (28 ธ.ค. เป็นวันจันทร์ จึงใส่เป็นมื้อเย็น) เวลาเปิดยังไม่ยืนยัน","","แท็กซี่จาก Wynn Palace ~5–10 นาที"]]},
+  {d:"29",dow:"อ.",c:"var(--sea)",title:"กลับฮ่องกง · แชกงหมิว · ของกินจอร์แดน",sub:"ย้ายเมือง ไหว้ 1 วัด แล้วเดินกินตอนค่ำ",stops:[
+    ["เช้า","⛴️ นั่งเรือไปฮ่องกง","จาก W Macau ไปท่าเรือ Taipa ใกล้ๆ ขึ้น Cotai Water Jet ~HK$192 ลงเชิงหว่าน ราว 1 ชม.","info:macaugo"],
+    ["เที่ยง","เช็คอินโรงแรม กินเที่ยงแถวโรงแรม","ท่าเรือเชิงหว่านอยู่บนสถานี MTR Sheung Wan",""],
+    ["15:00","🙏 แชกงหมิว","เขียนคำขอ ไหว้ฟ้าดิน หมุนกังหันซ้ายไปขวา ตีกลอง 2 ฝั่ง ขอการงานการเงิน (วัดปิด 18:00)","temple:chekung","Tuen Ma → Che Kung Temple, B"],
+    ["19:00","🍜 จอร์แดน: บะหมี่ Mak Man Kee + พุดดิ้งนม Australia Dairy + Kai Kai Dessert","ร้านอยู่ใกล้กันหมด","food:makmankee","Tsuen Wan → Jordan"],
+    ["20:30","🏮 เดินย่อย Temple Street Night Market","บรรยากาศตลาดกลางคืน","temple:tinhau"]]},
+  {d:"30",dow:"พ.",c:"var(--red)",title:"หวังต้าเซียน · ติ่มซำ · ช้อป · ดินเนอร์ปีใหม่",sub:"เช้าไหว้พระ เที่ยงติ่มซำ บ่ายช้อปสั้นๆ แล้วพัก ค่ำดินเนอร์พิเศษ",stops:[
+    ["09:30","🙏 วัดหวังต้าเซียน + เทพเยว่เหล่า","เซียมซี + ผูกด้ายแดงขอความรัก (ด้ายแจกฟรี ห้ามปล่อยหลุดมือ)","temple:wts","Kwun Tong → Wong Tai Sin, B2"],
+    ["12:00","🥟 ซาลาเปาหมูแดงอบ Tim Ho Wan","ไปก่อนเที่ยงคิวสั้นกว่า","food:thw","Kwun Tong → Prince Edward → Tsuen Wan → Sham Shui Po"],
+    ["13:30","👟 มงก๊ก: Sneakers Street + Ladies' Market","ช้อปสั้นๆ ไม่เกิน 2 ชม.","shop:mk","Tsuen Wan → Mong Kok"],
+    ["15:30","😴 กลับโรงแรมพัก แต่งตัว","",""],
+    ["19:00","🎁 ดินเนอร์ฉลองปีใหม่ Tin Lung Heen","ชั้น 102 Ritz-Carlton วิวอ่าวทั้งอ่าว แล้วต่อค็อกเทลที่ Ozone ชั้น 118","info:gift","Tung Chung → Kowloon"]]},
+  {d:"31",dow:"พฤ.",c:"var(--sea)",title:"Hong Kong Disneyland",sub:"ใช้แอป Disney 31.12 ที่ทำไว้แล้ว",stops:[
+    ["ทั้งวัน","Disneyland","งานเคาท์ดาวน์หน้าปราสาทขายตั๋วแยก ตั๋วที่มี (10:00–21:00) น่าจะไม่รวมช่วงเที่ยงคืน","info:nye","Tung Chung line → Sunny Bay → Disneyland Resort"]]},
+  {d:"1",dow:"ศ.",c:"var(--gold)",title:"วันปีใหม่ · ติ่มซำมิชลิน · เซ็นทรัล · คอสเวย์เบย์",sub:"ตื่นสายหลัง Disney มื้อกลางวันหรู บ่ายพัก เย็นเดินกิน",stops:[
+    ["12:00","🥟 ติ่มซำมิชลิน 2 ดาว Lung King Heen","โรงแรม Four Seasons วิวอ่าว วันหยุดเปิด 11:30–15:00 ต้องจองล่วงหน้า","food:lkh","Tung Chung → Hong Kong"],
+    ["14:00","🚶 เดินเล่นเซ็นทรัล: ทาร์ตไข่ Tai Cheong","อิ่มแล้วซื้อทาร์ตไข่ไว้กินตอนพัก","food:taicheong"],
+    ["15:00","😴 กลับโรงแรมพัก",""],
+    ["18:00","🍜 คอสเวย์เบย์: บะหมี่ Ho Hung Kee · นมสองชั้น Yee Shun · ห่านย่าง Kam's หรือ Kitchen One","ค่ำวันหยุดคนแน่น","shop:cwb","Island → Causeway Bay"]]},
+  {d:"2",dow:"ส.",c:"var(--jade)",title:"พิพิธภัณฑ์ · จิมซาจุ่ย · ช้อปสบายๆ",sub:"เช้าพิพิธภัณฑ์ริมอ่าว บ่ายช้อปของฝาก",stops:[
+    ["10:00","🏛️ พิพิธภัณฑ์ย่าน West Kowloon (เลือก 1 แห่ง)","M+ ศิลปะร่วมสมัยและดีไซน์ ตึกสวย มีจุดชมวิวอ่าว (ปิดวันจันทร์) · หรือ Hong Kong Palace Museum สมบัติจากพระราชวังต้องห้าม ปักกิ่ง (ตั๋วผู้ใหญ่เคยราคา HK$50 ต้องเช็คราคาปัจจุบัน) · สองแห่งอยู่ติดกัน ริมสวนสาธารณะริมอ่าว · ซื้อตั๋วออนไลน์ก่อน","","Tung Chung → Kowloon แล้วเดิน 10–15 นาที"],
+    ["13:00","🛍️ Harbour City · K11 Musea · Chow Tai Fook","เทียบราคาทองกับสาขาสยามพารากอนก่อนซื้อ","shop:tst","แท็กซี่สั้นๆ หรือ Tsuen Wan → Tsim Sha Tsui"],
+    ["บ่าย","🍪 คุกกี้ Jenny Bakery + ของฝาก","Jenny ปิด 19:00 รับแต่เงินสด","shop:jenny"],
+    ["15:30","😴 กลับโรงแรมพัก",""],
+    ["ค่ำ","🌃 เดินริมอ่าว Avenue of Stars แล้วกินมื้อเย็นแถวจิมซาจุ่ย","ถ้าอยากนั่งเรือ Star Ferry ข้ามอ่าว ค่าเรือแค่ไม่กี่ HK$",""]]},
+  {d:"3",dow:"อา.",c:"var(--sea)",title:"วันกลับ",sub:"ขึ้นกับเวลาบิน",stops:[
+    ["เช้า","เช็คเอาท์แล้วฝากกระเป๋า","",""],
+    ["ถ้าบินเย็น","Citygate Outlets ที่ตงชง แล้วนั่งรถไปสนามบิน 15 นาที","ซื้อขนม Kee Wah ที่สนามบินได้","shop:citygate","Tung Chung line → Tung Chung"]]}
+];
+
+const TODO = [
+  ["🎁 เลือกร้านและจองดินเนอร์คืน 30 ธ.ค.","เสนอ Tin Lung Heen ขอโต๊ะริมหน้าต่าง งบ 20,000–30,000 บาท — ดูรายละเอียดในการ์ด ของขวัญปีใหม่ ด้านล่าง"],
+  ["จองรถโค้ชฟรีจากสนามบินไปมาเก๊า (MGTO)","แจกฟรีถึง 31 ธ.ค. 2026 ที่นั่งจำกัด ต้องใช้พาสปอร์ตกับบอร์ดดิ้งพาสเที่ยวบินวันเดียวกัน ยังต้องเช็คว่าคนไทยได้สิทธิ์แน่นอนไหม"],
+  ["จอง House of Dancing Water (ถ้าอยากดู)","ช่วงวันหยุดตั๋วหมดเร็ว"],
+  ["เช็คงานเคาท์ดาวน์ Disney","ตั๋วที่มี (10:00–21:00) น่าจะไม่รวมช่วงเที่ยงคืน ถ้าอยากอยู่ต่อต้องซื้อตั๋วเคาท์ดาวน์เพิ่ม"],
+  ["บัตร Dime เป็นบัตรหลัก + บัตรเครดิตสำรอง","รูดแล้วเลือกจ่ายเป็นเงิน HKD หรือ MOP ทุกครั้ง ห้ามเลือกเงินบาท (DCC) · เช็คค่าธรรมเนียมกดเงินต่างประเทศในแอปก่อนไป"],
+  ["ตั้ง Octopus ใน iPhone (ไม่บังคับ)","โหลดแอป \"Octopus for Tourists\" สร้างบัตรเข้า Apple Wallet แล้วเติมเงินด้วยบัตร Visa/Mastercard ไทย"],
+  ["eSIM หรือแพ็กโรมมิ่ง","Airalo หรือแพ็กของ AIS/True ใช้ LINE และ Google ได้ปกติ"],
+  ["ปลั๊กแปลง Type G (3 ขาแบบอังกฤษ)","ไฟ 220V"],
+  ["แลกเงินสด HK$ ใบย่อย","ใช้ซื้อธูป ทำบุญ ซื้อคุกกี้ Jenny ทาร์ตไข่ และของกินริมทาง"],
+  ["จอง Casa Maquista ดินเนอร์ 28 ธ.ค.","ร้านอาหารมาเก๊าที่หมู่บ้านไท่ไป ต้องจอง และเช็คเวลาเปิดวันจันทร์"],
+  ["จอง Lung King Heen มื้อกลางวัน 1 ม.ค.","ช่วงวันหยุดต้องจองล่วงหน้าหลายสัปดาห์ เปิด 11:30–15:00"],
+  ["เช็คพลุปีใหม่ที่อ่าว","ปีที่แล้วงดจัด ยังไม่มีประกาศของปีนี้ ดูที่ discoverhongkong.com ช่วง ธ.ค."]
+];
+
+const INFO = [
+  {id:"gift",n:"🎁 ของขวัญปีใหม่: ดินเนอร์คืน 30 ธ.ค. (กำลังเลือก)",items:["<b>เสนอ: Tin Lung Heen 天龍軒</b> โรงแรม Ritz-Carlton ชั้น 102 ตึก ICC จิมซาจุ่ย · อาหารกวางตุ้งระดับมิชลิน เซ็ตชิมเมนู ~HK$1,928/คน (จากเว็บรีวิว) รวมสองคน ~HK$4,200 บวกค่าบริการแล้ว · ต่อค็อกเทลที่บาร์ Ozone ชั้น 118 ตึกเดียวกัน","ตัวเลือกอื่น: Caprice (Four Seasons ฝรั่งเศส ~HK$2,400–3,800/คน อาจเกินงบ) · Petrus (Island Shangri-La ชั้น 56 ยังไม่เจอราคา)","งบ 20,000–30,000 บาท · จองตอนนี้ ขอโต๊ะริมหน้าต่าง บอกร้านว่ามาฉลองปีใหม่ · เช็คการแต่งกาย","<i>ตัวเลือกเดิม (ไม่ได้เลือก):</i>","เช่าเรือสำเภาทั้งลำ ล่องอ่าววิคตอเรียตอนกลางคืน ราว 4 ชั่วโมง ขึ้นเรือราว 18:30–19:30","ราคาราว HK$6,200 ต่อลำในวันจันทร์–พฤหัส (~27,000 บาท) วันที่ 30 ธ.ค. ตรงกับวันพุธ · เป็นราคาจากเว็บนายหน้า Holimood ต้องถามราคาจริงของวันที่ 30 อีกครั้ง","ในงบ 20,000–30,000 บาท ให้เอาเรือเปล่า แล้วเตรียมอาหารขึ้นเรือเอง เช่น ห่านย่าง ติ่มซำ ผลไม้ ไวน์หรือแชมเปญ และเค้กก้อนเล็ก รวมราว 2,000–3,000 บาท","ถามบริษัทเรือให้ครบ: ขึ้นเรือที่ท่าเซ็นทรัลหรือจิมซาจุ่ย · เอาอาหารและเครื่องดื่มขึ้นเรือได้ไหม · มีจานแก้วให้ไหม · ถ้าอากาศไม่ดียกเลิกหรือคืนเงินยังไง · ช่วยตกแต่งดอกไม้หรือป้ายข้อความได้ไหม","เรือรับได้ราว 25 คน ไปสองคนก็ต้องจ่ายเต็มลำ · พนักงานบริการส่วนตัว (butler) เพิ่ม HK$3,500 จะเกินงบ ไม่แนะนำ","บอกแฟนแค่ว่าให้แต่งตัวสวยๆ แล้วค่อยเซอร์ไพรส์ตอนถึงท่าเรือ 😉"]},
+  {id:"macaugo",n:"มาเก๊า: ไป–กลับ",items:["<b>วันที่ 26 สนามบิน → มาเก๊า:</b> รับรถโค้ชฟรีของการท่องเที่ยวมาเก๊า (MGTO) ในเขตสนามบิน ไม่ต้องผ่าน ตม. ฮ่องกง แจกฟรีถึง 31 ธ.ค. 2026 ใช้พาสปอร์ตกับบอร์ดดิ้งพาสเที่ยวบินวันเดียวกัน ที่นั่งจำกัด จองออนไลน์ได้ ข้อมูลกระเป๋าไม่ตรงกัน บางแหล่งว่ารวม 1 ใบ บางแหล่งว่า 2 ใบ","ถ้าที่นั่งเต็ม: ผ่าน ตม. ฮ่องกง → รถเมล์ B4 ไปด่านสะพาน HZMB (~10 นาที) → บัส HZMB (HK$65 กลางวัน / HK$70 กลางคืน มีตลอด 24 ชม. ข้ามสะพานราว 40 นาที) → รถชัตเติลฟรีของโรงแรม หรือแท็กซี่","เรือจากสนามบิน (SkyPier) ตอนนี้งดให้บริการ ไม่ควรวางแผนพึ่ง","<b>วันที่ 29 มาเก๊า → ฮ่องกง:</b> Cotai Water Jet จากท่าเรือ Taipa (~HK$192) หรือ TurboJET จาก Outer Harbour (~HK$194) ไปลงเชิงหว่าน ใช้เวลาราว 1 ชม. ค่าเรือขึ้นราว 10% ตั้งแต่ เม.ย. 2026 เช็คเวลาเรือในเว็บก่อน","อีกทาง: บัส HZMB แล้วต่อรถเมล์ A21 ไปฮุงฮำหรือจิมซาจุ่ย รวมราว 2–2.5 ชม."]},
+  {id:"macaufun",n:"มาเก๊า: เที่ยวและข้อควรรู้",items:["งานไฟ Light up Macao จัด 5 ธ.ค. 2026 – 10 ม.ค. 2027 มีไฟ 30 จุด เช่น Nam Van และ NAPE และมีตลาดคริสต์มาส","House of Dancing Water มีรายงานว่าเปิดแสดง 2 ธ.ค. 2026 – 31 มี.ค. 2027 ส่วนใหญ่รอบ 16:30","โชว์น้ำพุ Wynn Palace ฟรีทุก 20–30 นาทีตอนค่ำ และกระเช้า SkyCab ฟรี","<b>เงิน:</b> ร้านส่วนใหญ่รับ HKD แบบ 1:1 แต่จะทอนเป็น MOP ทำให้เสียราว 3% และ MOP ใช้ที่ฮ่องกงไม่ได้ ใช้ MOP ให้หมดก่อนออกจากมาเก๊า","ในมาเก๊าเน้นนั่งแท็กซี่ได้เลย ระยะทางใกล้ ไม่แพง ช่วงวันหยุดอาจต้องต่อคิวหน้าโรงแรม · แท็กซี่ส่วนใหญ่รับแต่เงินสด แอป Uber กลับมาให้บริการแล้ว เรียกแท็กซี่ได้ · Octopus อาจใช้ขึ้นรถเมล์ไม่ได้ · รถชัตเติลฟรีของคาสิโนใช้เดินทางระหว่างย่านได้","คนไทยเข้ามาเก๊าได้ 30 วันไม่ต้องใช้วีซ่า · อากาศราว 14–20°C"]},
+  {id:"money",n:"เงินและบัตร",items:["บัตร Dime (Mastercard เดบิต) ใช้เป็นบัตรหลักได้ ระบบตัดเงินจากบัญชี USD และเงิน HKD ผูกค่ากับ USD ตอนแปลงจึงแทบไม่เสียเรต","บัตรเครดิตทั่วไปของธนาคารไทยมีค่าธรรมเนียมแปลงสกุลเงินราว 2–2.5% ใช้จ่ายทุก 10,000 บาทเสียเพิ่มราว 200–250 บาท","⚠️ ถ้าเครื่องรูดหรือตู้ ATM ถามว่าจะให้แปลงเป็นเงินบาทไหม ให้ปฏิเสธ แล้วเลือกจ่ายเป็น HKD หรือ MOP ทุกครั้ง","เงินสดใช้กับธูปในวัด, Jenny, Tai Cheong, Australia Dairy, Lord Stow's, แท็กซี่มาเก๊า และมินิบัส","กดเงินจากตู้ ATM ในฮ่องกงได้ ถ้าตู้ไหนเก็บค่าบริการเพิ่ม ให้ยกเลิกแล้วไปหาตู้อื่น","เตรียมแบงก์แดง HK$100 เลขท้าย 1, 2, 8 หรือ 9 ไว้ไหว้ไฉ่ซิ่งเอี๊ยะ"]},
+  {id:"air",n:"สนามบิน ↔ เมือง",items:["Airport Express: สนามบิน → Tsing Yi → Kowloon → Hong Kong ใช้เวลาราว 24 นาที รถออกทุก 10 นาที ค่าโดยสารไป Hong Kong ราว HK$120–130 ซื้อตั๋วออนไลน์หรือตั๋วกลุ่ม 2–4 คนถูกกว่า","มีรถชัตเติลฟรีจากสถานี Kowloon และ Hong Kong ไปโรงแรมใหญ่ ใช้ตั๋ว Airport Express ขึ้นได้","ตั้งแต่ มิ.ย. 2026 Airport Express แตะบัตร Visa/Mastercard ได้แล้ว","ทางเลือกที่ถูกกว่า: รถเมล์ A21 ไปมงก๊ก/จิมซาจุ่ย ราว HK$40 · A11 ไปเซ็นทรัล/คอสเวย์เบย์ · แท็กซี่ไปเกาลูนราว HK$300 ขึ้นไป"]},
+  {id:"mtr",n:"นั่ง MTR",items:["Octopus for Tourists: ใช้ได้ทั้ง MTR รถเมล์ เรือ Peak Tram และร้านค้า","บัตรเครดิตแตะจ่ายได้ที่บางประตู ให้มองหาประตูที่มีสัญลักษณ์ บัตรไทยอาจโดนค่าธรรมเนียมต่างประเทศ","เส้นทางสำคัญ: แชกง = สาย Tuen Ma · หวังต้าเซียน = สาย Kwun Tong · ฉือซาน = สาย East Rail ลง Tai Po Market · Disney = สาย Tung Chung เปลี่ยนที่ Sunny Bay"]},
+  {id:"nye",n:"คืน 31 ธ.ค. และวันที่ 1 ม.ค.",items:["Disney มีงานเคาท์ดาวน์หน้าปราสาทที่ขายตั๋วแยก ยังไม่รู้เวลาปิดสวนของวันนั้น","พลุที่อ่าววิคตอเรียยังไม่ประกาศ ปีที่แล้วงดจัดหลังเหตุไฟไหม้ที่ไท่โป่","2 ปีที่ผ่านมา MTR เปิดตลอดคืนวันที่ 31 ธ.ค. ปีนี้ยังไม่ประกาศ","ช่วงเที่ยงคืนตำรวจปิดถนนแถวจิมซาจุ่ยและเซ็นทรัล บางสถานีอาจปิดทางออก","1 ม.ค. ห้าง ร้านอาหาร และวัดเปิดตามปกติ ธนาคารปิด คนเยอะ"]},
+  {id:"weather",n:"อากาศ",items:["ปกติ 14–20°C แห้ง ฟ้าใส ถ้ามีมวลอากาศเย็นลงมาอาจเหลือราว 10°C","ควรใส่เสื้อหลายชั้น มีแจ็กเก็ตบาง และเตรียมเสื้อกันลมไว้ใส่ตอนค่ำริมอ่าวหรือบน The Peak"]},
+  {id:"misc",n:"อื่นๆ",items:["คนไทยเข้าฮ่องกงได้ 30 วันไม่ต้องใช้วีซ่า พาสปอร์ตควรมีอายุเหลือ 6 เดือน และควรมีตั๋วขากลับ","ร้านอาหารส่วนใหญ่บวกค่าบริการ 10% แล้ว ไม่ต้องให้ทิป","Peak Tram ยังเปิด ไป-กลับราว HK$88–116 คิวยาว ควรซื้อตั๋วออนไลน์","ถ้าจะไปมาเก๊า: รถบัสข้ามสะพาน HZMB ราคา HK$65–70 ข้ามสะพาน 45 นาที หรือเรือ TurboJET จาก Sheung Wan ราว 1 ชั่วโมง ~HK$194 ต้องใช้พาสปอร์ต และไม่ควรไปวันที่ 1 ม.ค."]}
+];
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TAGN={money:["money","การเงิน"],work:["work","การงาน"],love:["love","ความรัก"]};
+const KIND={temple:["ไหว้พระ","var(--red)","temples"],food:["กิน","var(--gold)","food"],shop:["ช้อป","var(--sea)","shop"],info:["ข้อมูล","var(--jade)","info"]};
+
+function templeCard(t){
+  return `<article class="card" id="temple-${t.id}">
+    <h3>${t.n}</h3><p class="sub">${t.en}</p>
+    <div class="tags">${t.tags.map(x=>`<span class="tag ${TAGN[x][0]}">${TAGN[x][1]}</span>`).join("")}</div>
+    <p style="margin:10px 0 0;font-size:14px">${t.why}</p>
+    <dl class="facts"><dt>เปิด</dt><dd>${t.hours}</dd><dt>ไปยังไง</dt><dd>${t.mtr}</dd><dt>ใช้เวลา</dt><dd>${t.time}</dd><dt>ค่าใช้จ่าย</dt><dd>${t.cost}</dd></dl>
+    <h4 style="font:700 15px var(--f-display);margin:14px 0 0">ขั้นตอนการไหว้</h4>
+    <ol class="steps">${t.steps.map(([a,b])=>`<li><span>${a}${b?`<small>${b}</small>`:""}</span></li>`).join("")}</ol>
+    ${t.unc?`<p class="unc">⚠️ ${t.unc}</p>`:""}${t.warn?`<p class="warn">${t.warn}</p>`:""}
+    <p class="src">ที่มา: ${t.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>
+  </article>`;
+}
+function foodCard(f){
+  return `<article class="card" id="food-${f.id}"><h3>${f.n}</h3><p class="sub">${f.sub}</p>
+    <dl class="facts"><dt>สั่ง</dt><dd>${f.order}</dd><dt>ราคา</dt><dd>${f.price}</dd><dt>เวลา</dt><dd>${f.hours}</dd><dt>ที่ไหน</dt><dd>${f.mtr}</dd></dl>
+    ${f.note?`<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted)">${f.note}</p>`:""}
+    <p class="src"><a href="${f.src}" target="_blank" rel="noopener">ที่มา</a></p></article>`;
+}
+function shopCard(s){
+  return `<article class="card" id="shop-${s.id}"><h3>${s.n}</h3><p class="sub">${s.sub}</p>
+    <dl class="facts"><dt>มีอะไร</dt><dd>${s.what}</dd><dt>เวลา</dt><dd>${s.hours}</dd><dt>ที่ไหน</dt><dd>${s.mtr}</dd></dl>
+    ${s.note?`<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted)">${s.note}</p>`:""}</article>`;
+}
+function infoCard(i){ return `<article class="card" id="info-${i.id}"><h3>${i.n}</h3><ul class="plain">${i.items.map(x=>`<li>${x}</li>`).join("")}</ul></article>`; }
+
+let tf="all", ff="all";
+function renderTemples(){ $("#temples").innerHTML = TEMPLES.filter(t=>tf==="all"||t.tags.includes(tf)).map(templeCard).join(""); }
+function renderFood(){ $("#food").innerHTML = FOOD.filter(f=>ff==="all"||f.cat===ff).map(foodCard).join(""); }
+$("#shop").innerHTML = SHOP.map(shopCard).join("");
+$("#info").innerHTML = INFO.map(infoCard).join("");
+
+$("#days").innerHTML = DAYS.map(d=>`<article class="day" style="--dc:${d.c}">
+  <div class="dhead"><div class="ddate"><b>${d.d}</b><small>${d.dow}</small></div><div><h3>${d.title}</h3><p>${d.sub}</p></div></div>
+  <ol class="stops">${d.stops.map(([t,n,p,ref,mtr])=>`<li class="stop"><span class="t">${t}</span><div class="c"><b>${n}</b>${p?`<p>${p}</p>`:""}${mtr?`<span class="mtr">${mtr.includes("→")?"MTR · ":"เดินทาง · "}${mtr}</span><br>`:""}${ref?`<button class="go" data-ref="${ref}">${({temple:"ดูวิธีไหว้",food:"ดูเมนู",shop:"ดูร้าน",info:"ดูข้อมูล"})[ref.split(":")[0]]} ›</button>`:""}</div></li>`).join("")}</ol>
+</article>`).join("");
+
+let done={}; try{ done=JSON.parse(localStorage.getItem("hk-todo")||"{}"); }catch(e){}
+function renderTodo(){
+  $("#todo").innerHTML = TODO.map(([a,b],i)=>`<li class="${done[i]?"done":""}"><button id="td${i}" data-i="${i}" aria-pressed="${!!done[i]}" aria-label="ทำแล้ว: ${esc(a)}">✓</button><span><b>${a}</b><br><small style="color:var(--muted)">${b}</small></span></li>`).join("");
+}
+$("#todo").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; done[i]=!done[i]; try{localStorage.setItem("hk-todo",JSON.stringify(done));}catch(err){} renderTodo(); document.getElementById("td"+i)?.focus(); });
+
+function chipGroup(sel, set){ document.querySelector(sel).addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); set(b.dataset.f); }); }
+chipGroup("#v-temples .chips", v=>{tf=v;renderTemples();});
+chipGroup("#foodchips", v=>{ff=v;renderFood();});
+
+const VIEWS=["days","temples","food","shop","info"];
+function show(v){ if(!VIEWS.includes(v)) v="days"; VIEWS.forEach(x=>{ $("#v-"+x).hidden=x!==v; $("#t-"+x).setAttribute("aria-selected",x===v); }); }
+document.querySelector(".tabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; show(b.dataset.v); try{history.replaceState(null,"","#"+b.dataset.v);}catch(err){} window.scrollTo({top:0}); });
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+function openRef(ref){
+  const [k,id]=ref.split(":");
+  if(k==="temple"){ tf="all"; document.querySelectorAll("#v-temples .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f==="all")); renderTemples(); }
+  if(k==="food"){ ff="all"; document.querySelectorAll("#foodchips .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f==="all")); renderFood(); }
+  show(KIND[k][2]);
+  const el=document.getElementById(k+"-"+id);
+  if(el){ el.scrollIntoView({block:"start"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+}
+$("#days").addEventListener("click",e=>{ const b=e.target.closest(".go"); if(b) openRef(b.dataset.ref); });
+
+/* search */
+const INDEX=[
+  ...TEMPLES.map(t=>({ref:"temple:"+t.id,k:"temple",title:t.n,sub:t.why,hay:[t.n,t.en,t.why,t.tags.map(x=>TAGN[x][1]).join(" "),t.steps.flat().join(" "),"วัด ไหว้"].join(" ")})),
+  ...FOOD.map(f=>({ref:"food:"+f.id,k:"food",title:f.n,sub:f.sub+" · "+f.order,hay:[f.n,f.sub,f.order,f.note,f.k,f.mtr,"กิน ร้าน"].join(" ")})),
+  ...SHOP.map(s=>({ref:"shop:"+s.id,k:"shop",title:s.n,sub:s.sub,hay:[s.n,s.sub,s.what,s.note,s.k,s.mtr,"ช้อป ซื้อ"].join(" ")})),
+  ...INFO.map(i=>({ref:"info:"+i.id,k:"info",title:i.n,sub:i.items[0],hay:[i.n,...i.items].join(" ")}))
+];
+const hl=(s,q)=>{ const i=s.toLowerCase().indexOf(q); return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length)); };
+function runSearch(){
+  const raw=$("#q").value.trim(), q=raw.toLowerCase(); $("#qclear").hidden=!raw;
+  if(!q){ $("#results").hidden=true; return; }
+  const hits=INDEX.filter(it=>it.hay.toLowerCase().includes(q));
+  $("#results").hidden=false;
+  $("#results").innerHTML = hits.length? hits.map(it=>`<button class="res" data-ref="${it.ref}" style="--cc:${KIND[it.k][1]}"><span class="ic">${KIND[it.k][0]}</span><span class="tx"><b>${hl(it.title,q)}</b><small>${hl(it.sub,q)}</small></span></button>`).join("") : `<p class="lede" style="margin:4px 2px">ไม่เจอ "${esc(raw)}" ลองคำอื่น เช่น ความรัก, ห่าน, เกี๊ยว, ทอง</p>`;
+}
+$("#q").addEventListener("input",runSearch);
+$("#qclear").addEventListener("click",()=>{ $("#q").value=""; runSearch(); $("#q").focus(); });
+$("#results").addEventListener("click",e=>{ const b=e.target.closest(".res"); if(!b) return; $("#q").value=""; runSearch(); openRef(b.dataset.ref); });
+
+renderTemples(); renderFood(); renderTodo(); show(location.hash.slice(1));
+</script>

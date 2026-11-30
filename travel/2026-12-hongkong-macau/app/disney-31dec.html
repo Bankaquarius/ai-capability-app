@@ -1,0 +1,621 @@
+<title>Disney 31.12</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first app. Map tab first: illustrated park map with numbered route, tap a stop to open its card below */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --ink:#151d3b; --muted:#5d6584; --line:#dfe3ee;
+  --gold:#a8700a; --gold-soft:#fbf0d9; --sky:#151d3b; --sky-ink:#f6efe0;
+  --land:#e6ecd9; --water:#cfe3ef; --path:#ffffff;
+  --z-tomorrow:#2f62c9; --z-fantasy:#c0457f; --z-frozen:#2a8fb0; --z-mystic:#7b4fb0; --z-grizzly:#a35a24; --z-adventure:#2f8a4e; --z-main:#c23b3b; --z-toy:#d18a00;
+  --ok:#2f8a4e; --warn:#b4600c;
+  --f-display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1126; --surface:#151c38; --ink:#eef0f8; --muted:#a2a9c6; --line:#29315a;
+  --gold:#f2c35b; --gold-soft:#2b2714; --sky:#070b1c; --sky-ink:#f6efe0;
+  --land:#1b2440; --water:#14284a; --path:#2c3762;
+  --z-tomorrow:#7aa2ff; --z-fantasy:#f08ab8; --z-frozen:#6cc9e6; --z-mystic:#b996ec; --z-grizzly:#e39a62; --z-adventure:#6fcf8f; --z-main:#f07a7a; --z-toy:#f2c35b;
+  --ok:#6fcf8f; --warn:#f0a85a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1126; --surface:#151c38; --ink:#eef0f8; --muted:#a2a9c6; --line:#29315a;
+  --gold:#f2c35b; --gold-soft:#2b2714; --sky:#070b1c; --sky-ink:#f6efe0;
+  --land:#1b2440; --water:#14284a; --path:#2c3762;
+  --z-tomorrow:#7aa2ff; --z-fantasy:#f08ab8; --z-frozen:#6cc9e6; --z-mystic:#b996ec; --z-grizzly:#e39a62; --z-adventure:#6fcf8f; --z-main:#f07a7a; --z-toy:#f2c35b;
+  --ok:#6fcf8f; --warn:#f0a85a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.hero{position:relative;background:var(--sky);color:var(--sky-ink);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-block:22px 18px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.hero h1{font-family:var(--f-display);font-weight:600;font-size:clamp(44px,14vw,76px);line-height:1;margin:4px 0}
+.hero h1 span{color:#f2c35b}
+.hero p{margin:0;opacity:.9;text-wrap:balance;font-size:14px}
+.count{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.count div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:4px 10px;min-width:60px;text-align:center}
+.count b{display:block;font-family:var(--f-display);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;color:#f2c35b}
+.count small{font-size:11px;opacity:.8}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+.tabs button{flex:1 0 auto;font:500 14px var(--f-display);color:var(--muted);background:none;border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.pin:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+main .wrap{padding-block:16px 48px}
+h2{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 4px;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 14px;font-size:14px}
+.note{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:16px 0}
+.note b{color:var(--gold)}
+
+/* Map */
+.mapbox{background:var(--water);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.zone-label{font:500 10.5px var(--f-display);fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.route{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round}
+.pin{cursor:pointer}
+.pin circle.b{stroke:var(--surface);stroke-width:2}
+.pin text{font:600 11px var(--f-display);fill:#fff;pointer-events:none}
+.pin.sel circle.b{stroke:var(--gold);stroke-width:3.5}
+.pin.done circle.b{opacity:.45}
+.pin.food rect{stroke:var(--surface);stroke-width:2}
+.pin.food.sel rect{stroke:var(--gold);stroke-width:3.5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:5px;vertical-align:-1px}
+.legend i.sq{border-radius:3px;background:var(--warn)}
+.legend i.ln{width:18px;height:0;border-top:2px dashed var(--gold);border-radius:0;background:none}
+
+/* Detail card */
+.detail{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.art{display:block;width:100%;height:auto;aspect-ratio:320/140;max-width:100%}
+.detail .in{padding:14px 16px 16px}
+.detail h3{font:500 19px var(--f-display);margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.detail .when{font:500 13px var(--f-display);color:var(--gold);font-variant-numeric:tabular-nums}
+.detail p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{font:500 14px var(--f-display);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.on{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.nav{margin-left:auto;display:flex;gap:6px}
+
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.zone{border-color:transparent;color:var(--surface);background:var(--zc)}
+.tag.dpa{border-color:var(--gold);color:var(--gold)}
+.tag.rest{border-color:var(--ok);color:var(--ok)}
+.tag.eat{border-color:var(--warn);color:var(--warn)}
+.meter{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--muted)}
+.meter i{width:8px;height:13px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--warn)}
+
+/* Menu */
+.menu{margin:12px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
+.menu li{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.menu li span:first-child{min-width:0}
+.menu small{display:block;color:var(--muted);font-size:12px}
+.price{font:500 14px var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.src{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Timeline */
+.progress{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:61px;top:8px;bottom:8px;border-left:2px dashed var(--line)}
+.stop{display:grid;grid-template-columns:50px 24px 1fr;gap:0 8px;padding:7px 0;position:relative}
+.time{font:500 14px var(--f-display);font-variant-numeric:tabular-nums;text-align:right;padding-top:2px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--zc);color:#fff;font:600 11px/22px var(--f-display);text-align:center;position:relative;z-index:1;margin-top:1px}
+.num.x{background:var(--surface);border:2px solid var(--line);color:var(--muted);line-height:18px}
+.body{min-width:0}
+.body h3{font:500 16px var(--f-display);margin:0;display:flex;gap:8px;align-items:baseline}
+.body h3 .t{flex:1;min-width:0}
+.body p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.check{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:none;cursor:pointer;color:transparent;font-size:15px;line-height:1}
+.stop.done .check{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.stop.done .t{text-decoration:line-through;opacity:.55}
+.stop.now .time{color:var(--gold)}
+.linkish{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+
+/* Food list */
+.list{display:grid;gap:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.detail.pick{border:2px solid var(--gold)}
+
+/* Search */
+.search{margin:0 0 16px}
+.sbox{position:relative}
+.search input{width:100%;font:16px var(--f-body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:11px 40px 11px 40px}
+.search input:focus{outline:none;border-color:var(--gold)}
+.search input::-webkit-search-cancel-button{display:none}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+.quick{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}
+.quick button{flex:none;font:13px var(--f-body);border:1px dashed var(--line);background:none;color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer}
+.results{display:grid;gap:8px;margin-bottom:18px;min-width:0}
+.results>*{min-width:0}
+.res{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.res .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--zc);color:#fff;display:grid;place-items:center;font:600 14px var(--f-display)}
+.res .tx{min-width:0;flex:1}
+.res b{font:500 15px var(--f-display);display:block}
+.res small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res mark{background:var(--gold-soft);color:var(--ink);border-radius:3px;padding:0 2px}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.pin.char path{stroke:var(--surface);stroke-width:1.5}
+.pin.char.sel path{stroke:var(--gold);stroke-width:3}
+.legend i.st{background:var(--z-fantasy);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);border-radius:0}
+
+/* Zone guide */
+.zlist{display:grid;gap:14px}
+.zone{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.zhead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--zc) 16%,var(--surface));border-bottom:1px solid var(--line)}
+.zhead .zdot{width:12px;height:12px;border-radius:50%;background:var(--zc);flex:none}
+.zhead h3{font:500 18px var(--f-display);margin:0;flex:1;min-width:0}
+.zhead{flex-wrap:wrap;row-gap:0}
+.zhead small{color:var(--muted);font-size:12px;flex-basis:100%;padding-left:22px}
+.zbody{padding:6px 16px 14px;display:grid;gap:4px}
+.zsec{font:500 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.zrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.zrow:last-child{border-bottom:0}
+.zrow b{font:500 15px var(--f-display);min-width:0}
+.zrow small{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.wait{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.w{font:500 12px var(--f-display);font-variant-numeric:tabular-nums;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.w.sb{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.w.dp{background:var(--gold-soft);color:var(--gold)}
+.w.est::after{content:"*"}
+.zrow.done b{text-decoration:line-through;opacity:.55}
+.wbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wbox div{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.wbox b{display:block;font:500 16px var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.near{margin-top:12px;font-size:13px;color:var(--muted)}
+.near button{font:13px var(--f-body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0;cursor:pointer}
+
+ul.tips{margin:0;padding-left:20px}
+ul.tips li{margin-bottom:8px}
+.foot{font-size:12px;color:var(--muted);margin-top:28px}
+.foot a{color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+
+<header class="hero">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">Hong Kong Disneyland · Thu</div>
+    <h1>31<span>.</span>12</h1>
+    <p>เดินเล่นสบายๆ เล่น 3D เครื่องเดียว เดินโซนป่า แล้วกินมื้อเย็นดีๆ ก่อนดูพลุส่งท้ายปี</p>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="ส่วนของแผน">
+  <div class="wrap">
+    <button role="tab" id="t-zones" aria-selected="true" data-v="zones">ทีละโซน</button>
+    <button role="tab" id="t-map" aria-selected="false" data-v="map">แผนที่</button>
+    <button role="tab" id="t-food" aria-selected="false" data-v="food">เมนูอาหาร</button>
+    <button role="tab" id="t-chars" aria-selected="false" data-v="chars">ตัวการ์ตูน</button>
+    <button role="tab" id="t-plan" aria-selected="false" data-v="plan">ลำดับแนะนำ</button>
+    <button role="tab" id="t-tips" aria-selected="false" data-v="tips">ทิป</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="search">
+      <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" aria-label="ค้นหาอาหาร ตัวการ์ตูน และเครื่องเล่น" autocomplete="off" placeholder="อยากกินอะไร อยากเจอใคร เช่น ไก่, ก๋วยเตี๋ยว, Elsa">
+      <button class="clear" id="qclear" aria-label="ล้างคำค้น" hidden>×</button></div>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="results" id="results" hidden></div>
+
+    <section id="v-zones">
+      <h2>ไปถึงโซนไหน เล่นอะไร เจอใคร</h2>
+      <p class="lede">ไม่ต้องทำตามเวลาเป๊ะๆ ไปถึงโซนไหนก็เปิดการ์ดโซนนั้นดู มีเครื่องที่อยากเล่น คิวประมาณเท่าไหร่ ตัวการ์ตูนที่อยู่แถวนั้น และร้านอาหารใกล้ๆ</p>
+      <div class="note"><b>คิวในการ์ดเป็นค่าประมาณจากวันคนเยอะในอดีต</b> ไม่ใช่คิวสด วันจริงให้ดูเวลาคิวสดในแอป Hong Kong Disneyland หรือที่ <a href="https://queue-times.com/en-US/parks/31/queue_times" target="_blank" rel="noopener">queue-times.com</a></div>
+      <div class="zlist" id="zones"></div>
+    </section>
+
+    <section id="v-map" hidden>
+      <h2>เส้นทางทั้งวัน</h2>
+      <p class="lede">เดินวนรอบสวนตามเลข 1→12 กดหมุดเพื่อดูรายละเอียด หมุดสี่เหลี่ยมคือร้านอาหาร</p>
+      <div class="mapbox"><svg id="map" viewBox="0 0 360 430" role="img" aria-label="แผนที่จำลองของ Hong Kong Disneyland พร้อมเส้นทาง"></svg></div>
+      <div class="legend"><span><i></i>จุดในแผน</span><span><i class="sq"></i>ร้านอาหาร</span><span><i class="st"></i>ตัวการ์ตูน</span><span><i class="ln"></i>เส้นทาง</span><span>แผนที่จำลอง ไม่ตามสเกล</span></div>
+      <div id="detail"></div>
+    </section>
+
+    <section id="v-plan" hidden>
+      <h2>ลำดับแนะนำ</h2>
+      <p class="lede">ลำดับนี้เดินวนสวนได้โดยไม่ต้องย้อนกลับ เวลาเป็นแค่ตัวอย่าง ปรับได้ตามจริง ทำเสร็จแล้วกดติ๊กไว้</p>
+      <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext">0/0</span></div>
+      <ol class="tl" id="timeline"></ol>
+      <div class="note"><b>เวลาโชว์ยังเป็นของวันที่ 15 พ.ย.</b> วันที่ 31 ธ.ค. เวลาอาจเปลี่ยน ให้เช็ค Day Calendar ในแอป Hong Kong Disneyland อีกครั้งก่อนไป 1 สัปดาห์</div>
+    </section>
+
+    <section id="v-food" hidden>
+      <h2>เมนูอาหาร</h2>
+      <p class="lede">มื้อเที่ยงข้ามไป ใช้ meal voucher (HK$160 ต่อคน) เป็นมื้อเย็น ราคาและเมนูนำมาจากรีวิว อาจเปลี่ยนตามฤดู</p>
+      <div class="note"><b>Voucher ใช้ยังไง</b><br>• 1 คนได้ 1 ชุดอาหาร + น้ำอัดลม 1 แก้ว มูลค่าไม่เกิน HK$160 ถ้าสั่งแพงกว่า จ่ายส่วนต่างที่ร้าน<br>• ใช้ได้เฉพาะร้านที่ป้ายเขียวว่า "ใช้ voucher ได้" Explorer's Club ใช้ไม่ได้<br>• มื้อเย็นเริ่มรับ 16:30 ถึง 30 นาทีก่อนสวนปิด ยื่น QR ในมือถือที่เคาน์เตอร์<br>• snack voucher แลกได้เฉพาะป๊อปคอร์น 32oz หรือไอติมแท่ง ที่รถเข็นกลางแจ้ง<br>• ตัวอย่าง: เซ็ตซุปไก่โสม HK$185 จ่ายเพิ่ม HK$25 · หมี่โกเร็ง HK$180 จ่ายเพิ่ม HK$20</div>
+      <div class="chips" role="group" aria-label="กรองร้าน">
+        <button class="chip" aria-pressed="true" data-f="all">ทั้งหมด</button>
+        <button class="chip" aria-pressed="false" data-f="voucher">ใช้ voucher ได้</button>
+        <button class="chip" aria-pressed="false" data-f="snack">ของกินเล่น</button>
+      </div>
+      <div class="list" id="food"></div>
+    </section>
+
+    <section id="v-chars" hidden>
+      <h2>เจอตัวการ์ตูน</h2>
+      <p class="lede">จุดเจอตัวการ์ตูนเปลี่ยนบ่อย บางตัวมาเป็นช่วงๆ ป้ายบอกว่าข้อมูลใหม่แค่ไหน เช้าวันนั้นให้เปิดแอปดูหมวด Character Greeting ก่อนเดิน</p>
+      <div class="list" id="chars"></div>
+    </section>
+
+    <section id="v-tips" hidden>
+      <h2>ทิปก่อนไป</h2>
+      <ul class="tips">
+        <li><b>เช็คว่า Hyperspace Mountain และ Ant-Man เปิดวันที่ 31 ธ.ค.</b> ปีนี้มีข่าวงานปรับปรุงโซน Tomorrowland ดูหน้า Closed for Refurbishment ของวันนั้นในแอป</li>
+        <li><b>ผูก DPA เข้าแอปก่อนวันไป</b> และดูว่าเข้าได้ทุกเวลาหรือถูกกำหนดรอบ ถ้ามีรอบให้ขยับตารางตามนั้น</li>
+        <li><b>กินมื้อเช้าหนักๆ ที่โรงแรม</b> เพราะจะข้ามมื้อเที่ยง</li>
+        <li><b>Ant-Man เป็น 3D ตัวเดียวของวัน</b> เล่นตอนเช้า นั่งแถวกลาง ถ้าเมารถง่ายให้กินยาแก้เมาก่อนเล่น 30–60 นาที</li>
+        <li><b>Zootopia:</b> ปีที่แล้ว Judy กับ Nick มีกิจกรรมใน Adventureland แต่เป็นอีเวนต์ช่วงเวลาจำกัด ยังไม่รู้ว่าปีนี้จะมีอีกไหม ดูในแอปที่หมวด Character Meet</li>
+        <li><b>Grizzly Gulch, Mystic Point และ Toy Story Land อาจเปิดช้ากว่าโซนอื่น 30 นาที</b> ตารางนี้จึงไปโซนเหล่านี้ช่วงบ่าย</li>
+        <li><b>หลังพลุจบ</b> คนจะแห่ไป MTR พร้อมกัน นั่งรอ 30 นาทีค่อยออกจะสบายกว่า</li>
+        <li><b>ตั๋วเข้าสวนยกเลิกฟรีได้ถึง 30 ธ.ค. 10:00</b></li>
+      </ul>
+    </section>
+
+    <p class="foot">แหล่งข้อมูล: <a href="https://disneyparksblog.com/hkdl/first-look-at-wayfinders-table-at-hong-kong-disneyland/" target="_blank" rel="noopener">Disney Parks Blog</a> · <a href="https://www.disneytouristblog.com/explorers-club-restaurant-review/" target="_blank" rel="noopener">Disney Tourist Blog</a> · <a href="https://tdrexplorer.com/hong-kong-disneyland-christmas-2025-festive-food-drink-guide/" target="_blank" rel="noopener">TDR Explorer</a> · <a href="https://magic-tips.app/en/guide/hong-kong-disneyland-resort/hong-kong-disneyland-restaurants-where-to-eat" target="_blank" rel="noopener">Magic Tips</a> · <a href="https://wdwnt.com/2025/10/zootopia-2-character-meet-greets-coming-hong-kong-disneyland/" target="_blank" rel="noopener">WDWNT</a></p>
+  </div>
+</main>
+
+<script>
+const Z = {
+  tomorrow:{n:"Tomorrowland",c:"--z-tomorrow"}, fantasy:{n:"Fantasyland",c:"--z-fantasy"},
+  frozen:{n:"World of Frozen",c:"--z-frozen"}, mystic:{n:"Mystic Point",c:"--z-mystic"},
+  grizzly:{n:"Grizzly Gulch",c:"--z-grizzly"}, adventure:{n:"Adventureland",c:"--z-adventure"},
+  main:{n:"Main Street",c:"--z-main"}, toy:{n:"Toy Story Land",c:"--z-toy"}
+};
+/* Schematic zone shapes (not to scale) */
+const ZONES = [
+  {z:"main",shape:'<rect x="160" y="300" width="40" height="95" rx="10"/>',lx:212,ly:396,label:"Main St.",a:"start"},
+  {z:"tomorrow",shape:'<ellipse cx="292" cy="265" rx="58" ry="72"/>',lx:292,ly:210,label:"Tomorrowland"},
+  {z:"fantasy",shape:'<ellipse cx="185" cy="170" rx="72" ry="48"/>',lx:150,ly:128,label:"Fantasyland"},
+  {z:"toy",shape:'<ellipse cx="205" cy="72" rx="52" ry="32"/>',lx:205,ly:52,label:"Toy Story Land"},
+  {z:"frozen",shape:'<ellipse cx="92" cy="100" rx="52" ry="42"/>',lx:92,ly:70,label:"World of Frozen"},
+  {z:"mystic",shape:'<ellipse cx="58" cy="182" rx="44" ry="34"/>',lx:46,ly:156,label:"Mystic Point"},
+  {z:"grizzly",shape:'<ellipse cx="50" cy="258" rx="40" ry="36"/>',lx:50,ly:292,label:"Grizzly Gulch"},
+  {z:"adventure",shape:'<ellipse cx="105" cy="320" rx="58" ry="46"/>',lx:92,ly:360,label:"Adventureland"}
+];
+
+const PLAN = [
+  {id:"in",t:"09:15",h:9.25,z:"main",x:180,y:405,title:"ถึงหน้าสวน",d:"กินเช้าหนักๆ ที่โรงแรมมาก่อน ถ่ายรูปหน้าประตูกับ Main Street ตอนคนยังน้อย",tags:[],art:"gate",nonum:1},
+  {id:"hyper",t:"10:00",h:10,z:"tomorrow",x:310,y:240,title:"Hyperspace Mountain",d:"รถไฟเหาะในที่มืด ธีม Star Wars ไม่ใช่ 3D",tags:["dpa"],lv:2,art:"space"},
+  {id:"ant",t:"10:30",h:10.5,z:"tomorrow",x:282,y:298,title:"Ant-Man and The Wasp: Nano Battle!",d:"นั่งรถยิงเป้า 3D ช่วย Ant-Man สู้หุ่นยนต์ เป็น 3D ตัวเดียวของวัน เล่นตอนท้องยังว่าง",tags:["dpa","3d"],lv:2,art:"ant"},
+  {id:"mickey",t:"11:15",h:11.25,z:"fantasy",x:222,y:182,title:"Mickey and the Wondrous Book",d:"โชว์ร้องเพลงในโรงละครแอร์เย็น 25 นาที นั่งพักให้หายมึน",tags:["rest"],art:"book"},
+  {id:"small",t:"12:00",h:12,z:"fantasy",x:150,y:150,title:"It's a Small World",d:"นั่งเรือห้องแอร์ ดูตุ๊กตาจากทั่วโลกร้องเพลง เพลินๆ",tags:["dpa","rest"],lv:0,art:"world"},
+  {id:"snack",t:"12:30",h:12.5,z:"fantasy",x:128,y:178,title:"ของว่างแทนมื้อเที่ยง",d:"ป๊อปคอร์นหรือไอติมแท่งจาก snack voucher ระหว่างเดินไปโซน Frozen",tags:["eat"],art:"popcorn",nonum:1},
+  {id:"frozen",t:"13:00",h:13,z:"frozen",x:92,y:108,title:"Frozen Ever After",d:"นั่งเรือผ่านเรื่องราวของ Elsa กับ Anna มีช่วงลงเนินสั้นๆ จากนั้นเดินเล่นถ่ายรูปในหมู่บ้าน Arendelle",tags:["dpa"],lv:1,art:"frozen"},
+  {id:"mystic",t:"14:00",h:14,z:"mystic",x:58,y:190,title:"Mystic Manor",d:"รถไร้รางพาเที่ยวคฤหาสน์ที่ของสะสมมีชีวิต ไม่ใช่ 3D นั่งสบาย หลายรีวิวบอกว่าเป็นเครื่องเล่นที่ดีที่สุดของสวน",tags:["dpa"],lv:1,art:"manor"},
+  {id:"grizzly",t:"14:30",h:14.5,z:"grizzly",x:50,y:255,title:"Big Grizzly Mountain",d:"รถไฟเหาะเหมืองแร่กลางแจ้ง มีช่วงไหลถอยหลัง",tags:["dpa"],lv:2,art:"grizzly"},
+  {id:"jungle",t:"15:00",h:15,z:"adventure",x:88,y:315,title:"เดินโซนป่า Adventureland",d:"ล่องเรือ Jungle River Cruise (คิวมักไม่ยาว), หาจุดถ่ายรูป Zootopia ถ้าปีนี้มี และซื้อปลาหมึกย่างหรือขาไก่งวงจากรถเข็น",tags:["rest"],art:"jungle"},
+  {id:"lion",t:"~15:30",h:15.5,z:"adventure",x:128,y:338,title:"Festival of The Lion King",d:"โชว์ละครเพลงในโรงละคร 30 นาที โชว์ที่ดีที่สุดในสวน ได้นั่งพักจริงจัง เช็ครอบเวลาในแอป",tags:["rest"],art:"lion"},
+  {id:"parade",t:"16:40",h:16.67,z:"main",x:180,y:345,title:"จองที่ดูพาเหรด",d:"Friendtastic! Parade เริ่มประมาณ 17:00 ไปนั่งรอริมถนนก่อน 15–20 นาที",tags:["rest"],art:"parade"},
+  {id:"dinner",t:"17:45",h:17.75,z:"fantasy",x:200,y:150,title:"มื้อเย็นดีๆ ที่ Royal Banquet Hall",d:"ใช้ meal voucher ร้านอยู่ใกล้ปราสาท กินเสร็จเดินไปดูพลุได้เลย ดูเมนูในแท็บเมนูอาหาร",tags:["eat"],art:"dinner",food:"rbh"},
+  {id:"spot",t:"19:30",h:19.5,z:"main",x:180,y:300,title:"จองที่ดูพลุ",d:"ยืนหน้าปราสาท ถ้าอยากออกเร็วให้ยืนฝั่ง Main Street ใกล้ทางออก",tags:[],art:"castle",nonum:1},
+  {id:"fw",t:"~20:30",h:20.5,z:"main",x:180,y:258,title:"Momentous ส่งท้ายปี",d:"โชว์พลุกับภาพฉายบนปราสาท เวลาจริงของวันที่ 31 ธ.ค. ให้เช็คในแอป",tags:[],art:"castle"}
+];
+/* number the real stops */
+let n=0; PLAN.forEach(s=>{ if(!s.nonum) s.n=++n; });
+
+const SKIP = [
+  {title:"Iron Man Experience",d:"3D และเก้าอี้ขยับตาม เวียนหัวที่สุดในแพ็ก จึงข้าม",lv:3},
+  {title:"Mickey's PhilharMagic",d:"หนัง 3D นั่งอยู่กับที่ ข้ามเพราะเลือก 3D แค่เครื่องเดียว",lv:1}
+];
+
+const FOOD = [
+  {id:"rbh",n:"Royal Banquet Hall",z:"fantasy",x:208,y:128,v:1,pick:1,art:"dinner",tag:"แนะนำมื้อเย็น",
+   d:"ห้องโถงธีมเจ้าหญิง มีทั้งอาหารจีน ญี่ปุ่น และตะวันตก เลือกได้หลายแบบ อยู่ใกล้ปราสาทที่สุด",
+   menu:[["เซ็ตซุปไก่ตุ๋นโสมเกาหลี","เซ็ตมื้อพร้อมเครื่องเคียง","185"],["Royal Party Family Feast (สำหรับ 3 คน)","ไก่อบ ซี่โครงหมูบาร์บีคิว โคลสลอว์ มันฝรั่งทอดวาฟเฟิล ชีสเค้ก","588"],["คัพเค้กมิกกี้ (ช่วงคริสต์มาส)","ช็อกโกแลตราสเบอร์รี่ / ไวท์ช็อกสตรอว์เบอร์รี่ / มัทฉะยูซุ","68"]],
+   src:"เมนูช่วงฉลอง 20 ปีและคริสต์มาส 2025 ปีนี้อาจเปลี่ยน"},
+  {id:"exp",n:"Explorer's Club Restaurant",z:"mystic",x:28,y:205,v:0,art:"explorer",tag:"อยากกินพิเศษ",
+   d:"หลายรีวิวให้เป็นร้านที่ดีที่สุดในสวน เป็นแบบกึ่งบุฟเฟต์ เลือกจานหลัก 1 จาน แล้วกินของว่าง สลัด ของหวาน และเครื่องดื่มได้ไม่อั้น ใช้ voucher ไม่ได้",
+   menu:[["ซี่โครงวัวย่างบาร์บีคิว","จานหลักที่รีวิวชอบที่สุด",""],["ไก่ทอดเกาหลี","จานหลัก",""],["ไก่สะเต๊ะ","จานหลัก",""],["ก๋วยเตี๋ยวเนื้อเวียดนาม","จานหลัก",""],["ราคาต่อคนรวมบุฟเฟต์","ประมาณ","~220"]],
+   src:"จากรีวิวกึ่งบุฟเฟต์ ราคาอาจต่างตามช่วงเวลา"},
+  {id:"way",n:"Wayfinders' Table",z:"adventure",x:62,y:345,v:1,art:"moana",tag:"โซนป่า · ฮาลาล",
+   d:"ร้านธีม Moana ที่มาแทน Tahitian Terrace (ในรายชื่อ voucher ยังใช้ชื่อเดิม ให้ถามพนักงานก่อนสั่ง) อาหารแนวเกาะแปซิฟิก ได้รับรองฮาลาล ตอนเปิดร้านแจ้งเวลาไว้ 12:30–19:00",
+   menu:[["หมี่โกเร็งสเต๊กเนื้อ","Beef Steak Mee Goreng","180"]],
+   src:"เมนูตอนเปิดร้าน ก.ย. 2025 ร้านปิด 19:00 ถ้าจะกินเย็นที่นี่ต้องมาก่อน"},
+  {id:"clo",n:"Clopin's Festival of Foods",z:"fantasy",x:160,y:198,v:1,art:"bowl",tag:"สำรองใกล้ปราสาท",
+   d:"ร้านอาหารแนวไทย-เวียดนาม อยู่โซนเดียวกับ Royal Banquet Hall ถ้าร้านนั้นคิวยาวก็มากินร้านนี้แทน",
+   menu:[["เฝอเวียดนามสี่อย่าง","Vietnamese Pho with Four Treasures",""],["ข้าวผัดสับปะรดทะเลหมูหยอง","Pineapple Fried Rice with Seafood",""],["ยำส้มโอกุ้งปลาหมึก","Thai Pomelo Salad with Prawns and Squid",""]],
+   src:"รายชื่อเมนูจากไกด์ร้านอาหาร ไม่มีข้อมูลราคา"},
+  {id:"star",n:"Starliner Diner",z:"tomorrow",x:318,y:290,v:1,art:"burger",
+   d:"อาหารตะวันตกแบบอิ่มเร็ว เช็คก่อนว่าร้านเปิดไหม เพราะโซน Tomorrowland มีงานปรับปรุง",
+   menu:[["เบอร์เกอร์","",""],["ไก่ทอด","",""]],src:"ไม่มีข้อมูลราคาล่าสุด"},
+  {id:"snk",n:"รถเข็นป๊อปคอร์นและไอติมแท่ง",z:"grizzly",v:1,snack:1,art:"popcorn",
+   d:"ใช้ snack voucher ได้ มีทั้งที่ Main Street, Tomorrowland, Fantasyland, Grizzly Gulch และ Mystic Point",
+   menu:[["ป๊อปคอร์น 32oz","voucher",""],["ไอติมแท่ง","voucher",""]],src:"ตามรายการใน voucher ของ Headout"},
+  {id:"sq",n:"รถเข็นปลาหมึกย่างและขาไก่งวง",z:"adventure",v:0,snack:1,art:"jungle",
+   d:"รถเข็นใน Adventureland ไว้เดินกินตอนเล่นโซนป่า ต้องจ่ายเอง",
+   menu:[["ปลาหมึกย่างเกาหลี","",""],["ขาไก่งวง","",""],["เครื่องดื่ม","",""]],src:"ตามรายการใน voucher ของ Headout (เป็นรายชื่อจุด ไม่ใช่ราคา)"}
+];
+
+const FOODK = {
+  rbh:"จีน ญี่ปุ่น ตะวันตก ไก่ ซุป หมู ซี่โครง ของหวาน เค้ก คัพเค้ก มันฝรั่ง ข้าว",
+  exp:"บุฟเฟต์ เนื้อ วัว ไก่ เกาหลี สะเต๊ะ ก๋วยเตี๋ยว เส้น เวียดนาม ฮาลาล สลัด ของหวาน",
+  way:"Moana โมอาน่า หมี่ เส้น เนื้อ สเต๊ก ฮาลาล แปซิฟิก",
+  clo:"ไทย เวียดนาม เฝอ ก๋วยเตี๋ยว เส้น ข้าวผัด ข้าว ทะเล กุ้ง ปลาหมึก ยำ ส้มโอ หมู",
+  star:"เบอร์เกอร์ ไก่ทอด ไก่ ฟาสต์ฟู้ด อเมริกัน",
+  snk:"ป๊อปคอร์น ไอติม ของหวาน ขนม ของว่าง",
+  sq:"ปลาหมึก ไก่งวง ขนม ของว่าง ทะเล"
+};
+FOOD.forEach(f=>f.k=FOODK[f.id]||"");
+
+const CHAR = [
+  {id:"henry",n:"Lord Henry Mystic & Albert",z:"mystic",x:88,y:160,fresh:"ข่าว พ.ค. 2026",d:"เจ้าของคฤหาสน์ Mystic Manor กับลิง Albert ออกมาพบแขกเป็นครั้งแรกเมื่อ พ.ค. 2026 มี Charlotte มาด้วย อยู่ข้างเครื่องเล่นจุดที่ 6 แวะได้เลย",k:"ลิง mystic manor charlotte"},
+  {id:"xmas",n:"ตัวการ์ตูนชุดคริสต์มาส",z:"main",x:202,y:378,fresh:"ข่าว ช่วงคริสต์มาส 2026",d:"ช่วง Disney Christmas (20 พ.ย. 2026 – 3 ม.ค. 2027) มีตัวการ์ตูนใส่ชุดเทศกาลออกมาทักทาย ดูจุดและเวลาในแอป",k:"คริสต์มาส christmas mickey minnie"},
+  {id:"mickey",n:"Mickey & Minnie",z:"main",x:158,y:368,fresh:"ไกด์เก่า",d:"มักอยู่แถว Main Street คิวยาวกว่าเครื่องเล่นหลายตัว ถ้าอยากเจอให้ไปช่วงเช้าหลังเข้าสวน",k:"มิกกี้ มินนี่ mickey minnie"},
+  {id:"duffy",n:"Duffy & Friends",z:"main",x:202,y:325,fresh:"ไกด์เก่า",d:"Duffy, ShellieMay, Gelatoni, StellaLou, LinaBell ตำแหน่งสลับไปมา ให้ดูในแอป",k:"ดัฟฟี่ ลีน่าเบล linabell หมี stellalou"},
+  {id:"frozen",n:"Anna, Elsa & Olaf",z:"frozen",x:125,y:85,fresh:"ไม่แน่ชัด",d:"ไม่แน่ใจตำแหน่งปัจจุบัน ไกด์เก่าบอกว่าอยู่ Fantasyland ตอนนี้น่าจะอยู่แถว World of Frozen ให้เช็คในแอปตอนเล่น Frozen (จุดที่ 5)",k:"เอลซ่า แอนนา โอลาฟ frozen elsa anna olaf"},
+  {id:"toy",n:"Woody & Jessie",z:"toy",x:228,y:88,fresh:"ไกด์เก่า",d:"ไกด์เก่าระบุว่าอยู่ที่ Barrel of Fun ใน Toy Story Land",k:"วู้ดดี้ เจสซี่ toy story"},
+  {id:"stitch",n:"Stitch",z:"adventure",x:140,y:298,fresh:"ไกด์เก่า",d:"ไกด์เก่าระบุว่าอยู่แถว Adventureland",k:"สติช stitch"},
+  {id:"zoo",n:"Judy & Nick (Zootopia)",z:"adventure",x:62,y:300,fresh:"อีเวนต์ปี 2025",d:"ปลายปี 2025 มีกิจกรรม Zootopia ช่วงเวลาจำกัดใน Adventureland ยังไม่รู้ว่าปีนี้จะมีอีกไหม",k:"zootopia ซูโทเปีย จูดี้ นิค กระต่าย จิ้งจอก judy nick"},
+  {id:"princess",n:"เจ้าหญิง Disney",z:"fantasy",x:242,y:160,fresh:"ไกด์เก่า",d:"ไกด์เก่าระบุว่าเจ้าหญิงหลายองค์ออกมาทักทายใน Fantasyland",k:"princess เจ้าหญิง cinderella belle ซินเดอเรลล่า เบลล์"}
+];
+
+/* Typical busy-day standby waits (minutes). est:true = no data, rough guess */
+const WAIT = {
+  hyper:{sb:"60–85",dp:"10–20",src:"Queue-Times วันคนเยอะ ก.ค. 2023 ได้ 85 นาที"},
+  ant:{sb:"30–60",dp:"10–20",src:"Queue-Times วันคนเยอะ ก.ค. 2023 ได้ 60 นาที"},
+  small:{sb:"15–30",dp:"5–15",est:1,src:"ไม่มีข้อมูล เป็นค่าประมาณ"},
+  frozen:{sb:"60–120",dp:"10–20",est:1,src:"ไม่มีข้อมูลวันคนเยอะ เป็นเครื่องใหม่ที่คนนิยมที่สุด เลยประมาณไว้สูง"},
+  mystic:{sb:"60–105",dp:"10–20",src:"Queue-Times วันคนเยอะ ก.ค. 2023 ได้ 105 นาที"},
+  grizzly:{sb:"60–120",dp:"10–20",src:"Queue-Times วันคนเยอะ ก.ค. 2023 ได้ 120 นาที"},
+  jungle:{sb:"15–30",est:1,src:"ไม่มีข้อมูล เป็นค่าประมาณ ไม่อยู่ใน DPA"}
+};
+const ZORDER = ["tomorrow","fantasy","frozen","mystic","grizzly","adventure","toy","main"];
+const ZNOTE = {tomorrow:"เริ่มที่นี่ตอนเช้า 3D ตัวเดียวของวันอยู่โซนนี้",fantasy:"ใกล้ปราสาท มีโชว์ในห้องแอร์ให้นั่งพัก",frozen:"โซนใหม่ เดินถ่ายรูปได้ทั้งโซน",mystic:"อยู่ติดกับ Grizzly Gulch ทำต่อกันได้เลย",grizzly:"",adventure:"โซนป่า เน้นเดินเล่นกับดูโชว์",toy:"ไม่มีเครื่องที่อยากเล่น แวะได้ถ้าอยากเจอ Woody",main:"ทางเข้า พาเหรด และจุดดูพลุ"};
+
+/* ---------- Illustrations (drawn, 320x140) ---------- */
+let artSeq = 0;
+function art(kind, zc){
+  const gid = "g" + (++artSeq);
+  const sky = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${zc}" stop-opacity=".95"/><stop offset="1" stop-color="#0d1430"/></linearGradient></defs><rect width="320" height="140" fill="url(#${gid})"/>`;
+  const stars = Array.from({length:18},(_,i)=>`<circle cx="${(i*53)%320}" cy="${(i*29)%70+6}" r="${i%3?0.9:1.4}" fill="#fff" opacity=".7"/>`).join("");
+  const S = {
+    gate:`${stars}<rect x="0" y="110" width="320" height="30" fill="#0d1430"/><path d="M110 110v-40h100v40" fill="none" stroke="#f6efe0" stroke-width="4"/><path d="M100 70h120" stroke="#f2c35b" stroke-width="6"/><text x="160" y="62" text-anchor="middle" font-size="14" fill="#f2c35b" font-family="Mitr">WELCOME</text>`,
+    space:`${stars}<circle cx="250" cy="40" r="16" fill="#f6efe0" opacity=".85"/><path d="M0 120 Q90 20 170 80 T320 50" fill="none" stroke="#f2c35b" stroke-width="3" stroke-dasharray="2 6"/><g transform="translate(150 72) rotate(-25)"><path d="M0 0l40 -8l-40 -8l8 8z" fill="#f6efe0"/><path d="M-30 -8h28" stroke="#7aa2ff" stroke-width="3"/></g><path d="M40 140 L160 90 L280 140Z" fill="#0d1430"/>`,
+    ant:`<rect width="320" height="140" fill="#0d1430"/>${Array.from({length:7},(_,i)=>Array.from({length:4},(_,j)=>`<path d="M${i*50+(j%2)*25} ${j*36} l14 8v16l-14 8l-14-8v-16z" fill="none" stroke="${zc}" opacity=".5"/>`).join("")).join("")}<circle cx="160" cy="70" r="26" fill="none" stroke="#f2c35b" stroke-width="3"/><circle cx="160" cy="70" r="6" fill="#f2c35b"/><path d="M160 34v14M160 92v14M124 70h14M182 70h14" stroke="#f2c35b" stroke-width="3"/><text x="290" y="128" font-size="13" fill="#f6efe0" font-family="Mitr" text-anchor="end">3D</text>`,
+    book:`${sky}<path d="M80 110 Q160 80 160 110 Q160 80 240 110 V60 Q160 30 160 60 Q160 30 80 60Z" fill="#f6efe0"/><path d="M160 60v50" stroke="#c0457f" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<circle cx="${110+i*25}" cy="${30+(i%2)*10}" r="2" fill="#f2c35b"/>`).join("")}`,
+    world:`${sky}<rect x="0" y="105" width="320" height="35" fill="#6cc9e6" opacity=".6"/>${[0,1,2,3,4,5].map(i=>`<path d="M${30+i*45} 105v-${30+(i%3)*12}l12 -14l12 14v${30+(i%3)*12}z" fill="${["#f6efe0","#f2c35b","#f08ab8"][i%3]}"/>`).join("")}<circle cx="160" cy="40" r="14" fill="#f6efe0"/><path d="M160 40v-8M160 40h6" stroke="#0d1430" stroke-width="2"/>`,
+    popcorn:`${sky}<path d="M135 60h50l-8 60h-34z" fill="#f6efe0"/><path d="M145 60l3 60M160 60v60M175 60l-3 60" stroke="#c23b3b" stroke-width="5"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${138+i*7}" cy="${52-(i%2)*6}" r="8" fill="#fff6dc"/>`).join("")}`,
+    frozen:`${stars}<path d="M0 140 L60 70 L100 110 L150 40 L200 105 L250 60 L320 140Z" fill="#dff4fb"/><path d="M150 40 l-8 20h16z" fill="#6cc9e6"/>${[[70,40],[250,30],[290,80]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="2"><path d="M-9 0h18M0 -9v18M-6 -6l12 12M6 -6l-12 12"/></g>`).join("")}<path d="M120 125 q20 -10 40 0 q20 10 40 0" stroke="#2a8fb0" stroke-width="3" fill="none"/>`,
+    manor:`${stars}<circle cx="250" cy="38" r="20" fill="#f6efe0"/><path d="M90 140v-60l25 -25l25 25v-15h20v15l25 -25l25 25v60z" fill="#0d1430"/><rect x="110" y="95" width="10" height="14" fill="#f2c35b"/><rect x="175" y="95" width="10" height="14" fill="#f2c35b"/><rect x="143" y="110" width="14" height="30" fill="#f2c35b" opacity=".8"/>`,
+    grizzly:`${sky}<path d="M0 140 L80 60 L120 90 L170 30 L240 100 L320 70 V140Z" fill="#7a3f17"/><path d="M155 48 l-8 -10 l8 3 l8 -3z" fill="#f6efe0"/><path d="M20 120 Q120 70 200 110 T320 95" fill="none" stroke="#f2c35b" stroke-width="3"/><rect x="118" y="88" width="26" height="14" rx="3" fill="#f6efe0"/><circle cx="124" cy="104" r="3" fill="#0d1430"/><circle cx="138" cy="104" r="3" fill="#0d1430"/>`,
+    jungle:`${sky}<rect y="110" width="320" height="30" fill="#2a8fb0" opacity=".7"/>${[30,90,250,300].map((x,i)=>`<path d="M${x} 110v-55" stroke="#4a2b12" stroke-width="5"/><path d="M${x} 55q-28 -4 -34 12M${x} 55q28 -4 34 12M${x} 55q-18 -18 -30 -10M${x} 55q18 -18 30 -10" stroke="#6fcf8f" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("")}<path d="M130 112h70l-10 12h-50z" fill="#f6efe0"/><path d="M140 112v-16h50v16" fill="none" stroke="#f6efe0" stroke-width="3"/>`,
+    lion:`${sky}<circle cx="160" cy="95" r="44" fill="#f2c35b"/><rect y="105" width="320" height="35" fill="#7a3f17"/><path d="M200 105l40 -55l30 55z" fill="#0d1430"/><path d="M60 105v-30M50 78h20" stroke="#0d1430" stroke-width="4"/>`,
+    parade:`${sky}<rect y="112" width="320" height="28" fill="#0d1430"/>${["#f2c35b","#f08ab8","#6cc9e6","#6fcf8f","#f6efe0"].map((c,i)=>`<path d="M${20+i*62} 112v-34h46v34" fill="${c}"/><circle cx="${43+i*62}" cy="66" r="9" fill="${c}"/>`).join("")}<path d="M0 30 Q80 50 160 30 T320 30" stroke="#f6efe0" stroke-dasharray="3 5" fill="none"/>`,
+    dinner:`${sky}<ellipse cx="160" cy="105" rx="80" ry="16" fill="#f6efe0"/><ellipse cx="160" cy="102" rx="56" ry="9" fill="#e9dcc0"/><path d="M60 70v40M54 70v14q6 6 12 0v-14M260 70v40" stroke="#f6efe0" stroke-width="3" fill="none"/><path d="M110 40h100l-6 -14h-88z" fill="#f2c35b"/><circle cx="160" cy="22" r="5" fill="#f2c35b"/>`,
+    castle:`${stars}${[[60,40,"#f2c35b"],[250,30,"#f08ab8"],[150,20,"#6cc9e6"]].map(([x,y,c])=>Array.from({length:12},(_,i)=>`<path d="M${x} ${y}l${Math.cos(i/12*6.28)*18} ${Math.sin(i/12*6.28)*18}" stroke="${c}" stroke-width="2"/>`).join("")).join("")}<path d="M110 140v-50l10 -22l10 22v-15l15 -30l15 -18l15 18l15 30v15l10 -22l10 22v50z" fill="#f6efe0"/><path d="M160 140v-20" stroke="#0d1430" stroke-width="12"/>`,
+    explorer:`${sky}<circle cx="160" cy="70" r="40" fill="none" stroke="#f6efe0" stroke-width="3"/><path d="M120 70h80M160 30v80M130 45q30 25 60 0M130 95q30 -25 60 0" stroke="#f6efe0" stroke-width="2" fill="none"/><path d="M160 35l6 35l-6 6l-6 -6z" fill="#f2c35b"/>`,
+    moana:`${sky}<rect y="105" width="320" height="35" fill="#2a8fb0"/><path d="M0 105q40 -10 80 0t80 0t80 0t80 0" stroke="#f6efe0" stroke-width="2" fill="none"/><path d="M150 100v-60l40 50z" fill="#f6efe0"/><path d="M110 100h90l-14 12h-62z" fill="#7a3f17"/><circle cx="260" cy="40" r="16" fill="#f2c35b"/>`,
+    bowl:`${sky}<path d="M100 75h120q-6 45 -60 45t-60 -45z" fill="#f6efe0"/><path d="M118 70q10 -20 20 0M150 66q10 -24 20 0M184 70q10 -20 20 0" stroke="#f6efe0" stroke-width="2" fill="none" opacity=".7"/><path d="M200 40l40 30" stroke="#f2c35b" stroke-width="3"/>`,
+    meet:`${sky}${stars}<path d="M160 22l11 30h32l-26 19l10 31l-27 -19l-27 19l10 -31l-26 -19h32z" fill="#f2c35b"/><circle cx="105" cy="110" r="14" fill="#f6efe0"/><circle cx="215" cy="110" r="14" fill="#f6efe0"/><path d="M85 140q20 -22 40 0M195 140q20 -22 40 0" fill="#f6efe0"/>`,
+    burger:`${sky}<path d="M115 70q45 -40 90 0z" fill="#f2c35b"/><rect x="112" y="72" width="96" height="8" rx="3" fill="#6fcf8f"/><rect x="114" y="82" width="92" height="12" rx="4" fill="#7a3f17"/><path d="M115 96h90q0 14 -45 14t-45 -14z" fill="#f2c35b"/>`
+  };
+  return `<svg class="art" viewBox="0 0 320 140" role="img" aria-hidden="true">${sky}${S[kind]||""}</svg>`;
+}
+
+/* ---------- state ---------- */
+const $ = s => document.querySelector(s);
+const cssv = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const zt = z => `<span class="tag zone" style="--zc:var(${Z[z].c})">${Z[z].n}</span>`;
+const TAG = {dpa:'<span class="tag dpa">DPA</span>',rest:'<span class="tag rest">ได้นั่งพัก</span>',eat:'<span class="tag eat">กิน</span>',"3d":'<span class="tag">3D</span>'};
+const meter = lv => lv==null?"":`<span class="meter" title="ระดับเวียนหัว">เวียนหัว ${[1,2,3].map(i=>`<i class="${i<=lv?"on":""}"></i>`).join("")}</span>`;
+let done = {}; try { done = JSON.parse(localStorage.getItem("hkdl-done2")||"{}"); } catch(e) {}
+const save = () => { try { localStorage.setItem("hkdl-done2", JSON.stringify(done)); } catch(e) {} };
+let sel = "hyper";
+
+function hkNow(){
+  const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const g = k => p.find(x=>x.type===k).value;
+  return {date:`${g("year")}-${g("month")}-${g("day")}`, h:+g("hour") + +g("minute")/60};
+}
+function curIndex(){ const t=hkNow(); if(t.date!=="2026-12-31") return -1; let c=-1; PLAN.forEach((s,i)=>{ if(t.h>=s.h) c=i; }); return c; }
+
+/* ---------- map ---------- */
+function drawMap(){
+  const zones = ZONES.map(z=>`<g fill="var(${Z[z.z].c})" fill-opacity=".22" stroke="var(${Z[z.z].c})" stroke-opacity=".5">${z.shape}</g>`).join("");
+  const labels = ZONES.map(z=>`<text class="zone-label" x="${z.lx}" y="${z.ly}" text-anchor="${z.a||"middle"}">${z.label}</text>`).join("");
+  const castle = `<g transform="translate(180 262)" fill="var(--ink)" opacity=".85"><path d="M-14 12v-14l4 -8l4 8v-6l6 -12l6 12v6l4 -8l4 8v14z"/></g>`;
+  const pts = PLAN.map(s=>`${s.x},${s.y}`).join(" ");
+  const route = `<polyline class="route" points="${pts}"/>`;
+  const pins = PLAN.map(s=>{
+    const r = s.nonum?6:11;
+    return `<g class="pin${s.id===sel?" sel":""}${done[s.id]?" done":""}" tabindex="0" role="button" aria-label="${s.n?s.n+". ":""}${s.title}" data-id="${s.id}">
+      <circle class="b" cx="${s.x}" cy="${s.y}" r="${r}" fill="var(${Z[s.z].c})"/>${s.n?`<text x="${s.x}" y="${s.y+4}" text-anchor="middle">${s.n}</text>`:""}</g>`;
+  }).join("");
+  const fpins = FOOD.filter(f=>f.x).map(f=>`<g class="pin food${("f:"+f.id)===sel?" sel":""}" tabindex="0" role="button" aria-label="ร้าน ${f.n}" data-id="f:${f.id}">
+      <rect x="${f.x-9}" y="${f.y-9}" width="18" height="18" rx="5" fill="var(--warn)"/><path d="M${f.x-3} ${f.y-5}v10M${f.x-5} ${f.y-5}v3q2 2 4 0v-3M${f.x+3} ${f.y-5}q3 3 0 6v4" stroke="#fff" stroke-width="1.5" fill="none" pointer-events="none"/></g>`).join("");
+  const star = (x,y,r)=>{ let d=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; d+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+" "+(y+Math.sin(a)*rr).toFixed(1); } return d+"Z"; };
+  const cpins = CHAR.map(c=>`<g class="pin char${("c:"+c.id)===sel?" sel":""}" tabindex="0" role="button" aria-label="ตัวการ์ตูน ${c.n}" data-id="c:${c.id}"><path d="${star(c.x,c.y,10)}" fill="var(${Z[c.z].c})"/></g>`).join("");
+  $("#map").innerHTML = `<rect x="8" y="20" width="344" height="400" rx="40" fill="var(--land)"/>${zones}<path d="M180 300v100" stroke="var(--path)" stroke-width="6"/>${castle}${route}${labels}${cpins}${fpins}${pins}<text x="180" y="425" text-anchor="middle" class="zone-label">ทางเข้า</text>`;
+}
+function openSel(id){ sel=id; drawMap(); renderDetail(); }
+$("#map").addEventListener("click", e=>{ const g=e.target.closest(".pin"); if(g) openSel(g.dataset.id); });
+$("#map").addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest(".pin")){ e.preventDefault(); openSel(e.target.closest(".pin").dataset.id); const el=document.querySelector(`.pin[data-id="${sel}"]`); el&&el.focus(); } });
+
+function menuHTML(f){
+  return `<ul class="menu">${f.menu.map(([a,b,p])=>`<li><span>${a}${b?`<small>${b}</small>`:""}</span><span class="price">${p?"HK$"+p:""}</span></li>`).join("")}</ul><div class="src">${f.src}</div>`;
+}
+function foodCard(f, withNav){
+  return `<div class="detail${f.pick?" pick":""}">${art(f.art, cssv(Z[f.z].c))}<div class="in">
+    <h3>${f.n}${f.tag?` <span class="tag ${f.pick?"dpa":"eat"}">${f.tag}</span>`:""}</h3>
+    <p>${f.d}</p><div class="tags">${zt(f.z)}${f.v?'<span class="tag rest">ใช้ voucher ได้</span>':'<span class="tag">จ่ายเอง</span>'}</div>
+    ${menuHTML(f)}${withNav||""}</div></div>`;
+}
+function charCard(c, extra){
+  return `<div class="detail">${art("meet", cssv(Z[c.z].c))}<div class="in">
+    <h3>${c.n}</h3><p>${c.d}</p>
+    <div class="tags">${zt(c.z)}<span class="tag ${c.fresh.startsWith("ข่าว")?"rest":"eat"}">${c.fresh}</span></div>${extra||""}</div></div>`;
+}
+function waitBox(id){
+  const w = WAIT[id]; if(!w) return "";
+  return `<div class="wbox"><div>ต่อคิวปกติ<b>${w.sb} นาที${w.est?"*":""}</b></div>${w.dp?`<div>ใช้ DPA<b>${w.dp} นาที*</b></div>`:""}</div><div class="src">${w.src}${w.dp?" · คิว DPA เป็นค่าประมาณ":""}</div>`;
+}
+function nearBox(z){
+  const cs = CHAR.filter(c=>c.z===z), fs = FOOD.filter(f=>f.z===z && f.x);
+  if(!cs.length && !fs.length) return "";
+  return `<div class="near">${cs.length?"แถวนี้เจอ: "+cs.map(c=>`<button data-go="c:${c.id}">★ ${c.n}</button>`).join(""):""}${fs.length?`<br>กินแถวนี้: `+fs.map(f=>`<button data-go="f:${f.id}">${f.n}</button>`).join(""):""}</div>`;
+}
+function renderZones(){
+  $("#zones").innerHTML = ZORDER.map(z=>{
+    const rides = PLAN.filter(s=>s.z===z && (WAIT[s.id] || s.tags.includes("rest")) );
+    const cs = CHAR.filter(c=>c.z===z), fs = FOOD.filter(f=>f.z===z);
+    const row = (id,title,sub,right,isDone)=>`<button class="zrow${isDone?" done":""}" data-open="${id}"><b>${title}</b><span class="wait">${right||""}</span>${sub?`<small>${sub}</small>`:""}</button>`;
+    const rideRows = rides.map(s=>{ const w=WAIT[s.id];
+      const right = w?`<span class="w sb${w.est?" est":""}">${w.sb}′</span>${w.dp?`<span class="w dp">DPA ${w.dp}′</span>`:""}`:'<span class="tag rest">นั่งพัก</span>';
+      return row(s.id,(s.n?s.n+". ":"")+s.title,s.tags.includes("3d")?"3D ตัวเดียวของวัน":"",right,done[s.id]); }).join("");
+    const skip = z==="tomorrow" ? row("x","Iron Man Experience","ข้าม เพราะ 3D และเก้าอี้ขยับ เวียนหัวที่สุด",'<span class="tag">ข้าม</span>') : z==="fantasy" ? row("x","Mickey's PhilharMagic","ข้าม เพราะเป็น 3D",'<span class="tag">ข้าม</span>') : "";
+    return `<article class="zone" style="--zc:var(${Z[z].c})">
+      <div class="zhead"><span class="zdot"></span><h3>${Z[z].n}</h3><small>${ZNOTE[z]||""}</small></div>
+      <div class="zbody">
+        ${rideRows||skip?`<div class="zsec">เล่น / ดู</div>${rideRows}${skip}`:""}
+        ${cs.length?`<div class="zsec">ตัวการ์ตูน</div>`+cs.map(c=>row("c:"+c.id,"★ "+c.n,c.d.split(" ").slice(0,1).join(" ")===""?"":"",`<span class="tag ${c.fresh.startsWith("ข่าว")?"rest":"eat"}">${c.fresh}</span>`)).join(""):""}
+        ${fs.length?`<div class="zsec">กิน</div>`+fs.map(f=>row("f:"+f.id,f.n,f.menu.slice(0,2).map(m=>m[0]+(m[2]?" HK$"+m[2]:"")).join(" · "),f.v?'<span class="tag rest">voucher</span>':'<span class="tag">จ่ายเอง</span>')).join(""):""}
+      </div></article>`;
+  }).join("") + `<p class="src">* ไม่มีข้อมูลจริง เป็นค่าประมาณ · ′ = นาที</p>`;
+}
+$("#zones").addEventListener("click", e=>{ const b=e.target.closest("[data-open]"); if(b && b.dataset.open!=="x") goMap(b.dataset.open); });
+
+function renderDetail(){
+  if (sel.startsWith("c:")) {
+    const c = CHAR.find(x=>x.id===sel.slice(2));
+    $("#detail").innerHTML = charCard(c, `<div class="row"><button class="btn" data-go="hyper">กลับไปเส้นทาง</button></div>`);
+    return;
+  }
+  if (sel.startsWith("f:")) {
+    const f = FOOD.find(x=>x.id===sel.slice(2));
+    $("#detail").innerHTML = foodCard(f, `<div class="row"><button class="btn" data-go="hyper">กลับไปเส้นทาง</button></div>`);
+    return;
+  }
+  const i = PLAN.findIndex(s=>s.id===sel), s = PLAN[i];
+  const prev = PLAN[i-1], next = PLAN[i+1];
+  const food = s.food ? FOOD.find(f=>f.id===s.food) : null;
+  $("#detail").innerHTML = `<div class="detail">${art(s.art, cssv(Z[s.z].c))}<div class="in">
+    <div class="when">${s.t}${s.n?" · จุดที่ "+s.n:""}</div>
+    <h3>${s.title}</h3>
+    <p>${s.d}</p>
+    <div class="tags">${zt(s.z)}${s.tags.map(t=>TAG[t]).join("")}${meter(s.lv)}</div>
+    ${waitBox(s.id)}${nearBox(s.z)}
+    ${food?menuHTML(food):""}
+    <div class="row">
+      <button class="btn${done[s.id]?" on":""}" data-done="${s.id}" aria-pressed="${!!done[s.id]}">${done[s.id]?"✓ ทำแล้ว":"ทำแล้ว"}</button>
+      <span class="nav">${prev?`<button class="btn" data-go="${prev.id}" aria-label="จุดก่อนหน้า">‹ ก่อน</button>`:""}${next?`<button class="btn primary" data-go="${next.id}" aria-label="จุดถัดไป">ถัดไป ›</button>`:""}</span>
+    </div></div></div>`;
+}
+$("#detail").addEventListener("click", e=>{
+  const g=e.target.closest("[data-go]"); if(g){ openSel(g.dataset.go); return; }
+  const d=e.target.closest("[data-done]"); if(d){ const id=d.dataset.done; done[id]=!done[id]; save(); drawMap(); renderDetail(); renderPlan(); renderZones(); }
+});
+
+/* ---------- timeline ---------- */
+function renderPlan(){
+  const cur = curIndex();
+  $("#timeline").innerHTML = PLAN.map((s,i)=>`
+    <li class="stop${done[s.id]?" done":""}${i===cur?" now":""}" style="--zc:var(${Z[s.z].c})">
+      <div class="time">${s.t}</div><div class="num${s.n?"":" x"}">${s.n||"·"}</div>
+      <div class="body">
+        <h3><button class="linkish t" data-map="${s.id}">${s.title}</button><button class="check" id="c-${s.id}" data-id="${s.id}" aria-pressed="${!!done[s.id]}" aria-label="ทำแล้ว: ${s.title}">✓</button></h3>
+        <p>${s.d}</p>
+        <div class="tags">${zt(s.z)}${s.tags.map(t=>TAG[t]).join("")}</div>
+      </div></li>`).join("") + SKIP.map(k=>`
+    <li class="stop" style="opacity:.55"><div class="time">ข้าม</div><div class="num x">×</div><div class="body"><h3><span class="t">${k.title}</span></h3><p>${k.d}</p></div></li>`).join("");
+  const c = PLAN.filter(s=>done[s.id]).length;
+  $("#pbar").style.width = (c/PLAN.length*100)+"%";
+  $("#ptext").textContent = `${c}/${PLAN.length}`;
+}
+$("#timeline").addEventListener("click", e=>{
+  const b=e.target.closest(".check");
+  if(b){ const id=b.dataset.id; done[id]=!done[id]; save(); renderPlan(); drawMap(); renderDetail(); renderZones(); document.getElementById("c-"+id)?.focus(); return; }
+  const m=e.target.closest("[data-map]"); if(m){ sel=m.dataset.map; show("map"); drawMap(); renderDetail(); $("#v-map").scrollIntoView({block:"start"}); }
+});
+
+/* ---------- food ---------- */
+let filter="all";
+function renderFood(){
+  $("#food").innerHTML = FOOD.filter(f=>filter==="all"||(filter==="voucher"&&f.v)||(filter==="snack"&&f.snack)).map(f=>foodCard(f)).join("");
+}
+document.querySelector(".chips").addEventListener("click", e=>{
+  const b=e.target.closest(".chip"); if(!b) return; filter=b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c===b)); renderFood();
+});
+
+/* ---------- characters ---------- */
+$("#chars").innerHTML = CHAR.map(c=>charCard(c, `<div class="row"><button class="btn" data-map="c:${c.id}">ดูบนแผนที่</button></div>`)).join("");
+$("#chars").addEventListener("click", e=>{ const b=e.target.closest("[data-map]"); if(b) goMap(b.dataset.map); });
+
+function goMap(id){ sel=id; show("map"); drawMap(); renderDetail(); requestAnimationFrame(()=>$("#detail").scrollIntoView({block:"nearest"})); }
+
+/* ---------- search ---------- */
+const INDEX = [
+  ...PLAN.map(s=>({id:s.id,kind:"แผน",icon:s.n||"•",z:s.z,title:s.title,sub:s.t+" · "+s.d,hay:[s.title,s.d,s.tags.includes("rest")?"ได้นั่งพัก พัก":"",s.tags.includes("3d")?"3d":"",Z[s.z].n].join(" ")})),
+  ...FOOD.map(f=>({id:"f:"+f.id,kind:"ร้าน",icon:"กิน",z:f.z,title:f.n,food:f,sub:f.d,hay:[f.n,f.d,f.k,f.v?"voucher":"",Z[f.z].n,...f.menu.map(m=>m[0]+" "+m[1])].join(" ")})),
+  ...CHAR.map(c=>({id:"c:"+c.id,kind:"ตัวการ์ตูน",icon:"★",z:c.z,title:c.n,sub:c.d,hay:[c.n,c.d,c.k,Z[c.z].n,"ตัวการ์ตูน character meet"].join(" ")}))
+];
+const esc = s => s.replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const hl = (s,q) => { const i=s.toLowerCase().indexOf(q); return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length)); };
+function runSearch(){
+  const raw = $("#q").value.trim(), q = raw.toLowerCase();
+  $("#qclear").hidden = !raw;
+  if(!q){ $("#results").hidden=true; return; }
+  const hits = INDEX.filter(it=>it.hay.toLowerCase().includes(q));
+  $("#results").hidden=false;
+  $("#results").innerHTML = hits.length ? hits.map(it=>{
+    let sub = it.sub;
+    if (it.food) { const m = it.food.menu.filter(m=>(m[0]+" "+m[1]).toLowerCase().includes(q)).map(m=>m[0]+(m[2]?" HK$"+m[2]:"")); if(m.length) sub = "เมนู: "+m.join(" · "); }
+    return `<button class="res" data-id="${it.id}" style="--zc:var(${Z[it.z].c})"><span class="ic" aria-hidden="true">${it.icon}</span><span class="tx"><b>${hl(it.title,q)}</b><small>${it.kind} · ${hl(sub,q)}</small></span></button>`;
+  }).join("") : `<div class="empty">ไม่เจอ "${esc(raw)}" ลองคำอื่น เช่น ไก่, เส้น, ของหวาน, Duffy</div>`;
+}
+$("#q").addEventListener("input", runSearch);
+$("#qclear").addEventListener("click", ()=>{ $("#q").value=""; runSearch(); $("#q").focus(); });
+$("#results").addEventListener("click", e=>{ const b=e.target.closest(".res"); if(b) goMap(b.dataset.id); });
+$("#quick").innerHTML = ["ไก่","ก๋วยเตี๋ยว","ฮาลาล","ของหวาน","Elsa","Duffy","Zootopia","นั่งพัก"].map(w=>`<button data-w="${w}">${w}</button>`).join("");
+$("#quick").addEventListener("click", e=>{ const b=e.target.closest("[data-w]"); if(b){ $("#q").value=b.dataset.w; runSearch(); } });
+
+/* ---------- tabs ---------- */
+const VIEWS=["zones","map","plan","food","chars","tips"];
+function show(v){ if(!VIEWS.includes(v)) v="zones"; VIEWS.forEach(x=>{ $("#v-"+x).hidden=x!==v; $("#t-"+x).setAttribute("aria-selected", x===v); }); }
+document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; show(b.dataset.v); try{history.replaceState(null,"","#"+b.dataset.v);}catch(err){} });
+window.addEventListener("hashchange", ()=>show(location.hash.slice(1)));
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ()=>{ renderDetail(); renderFood(); });
+
+function countdown(){
+  let ms = Date.parse("2026-12-31T10:00:00+08:00") - Date.now();
+  if (ms<=0){ $("#count").innerHTML='<div><b>วันนี้!</b><small>สนุกนะ</small></div>'; return; }
+  const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
+  $("#count").innerHTML=`<div><b>${d}</b><small>วัน</small></div><div><b>${h}</b><small>ชั่วโมง</small></div><div><b>${m}</b><small>นาที</small></div>`;
+}
+
+(function(){
+  const cv=$("#fx"), ctx=cv.getContext("2d"), reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols=["#f2c35b","#f08ab8","#6cc9e6","#ffffff"]; let W,H,parts=[],stars=[];
+  function size(){ const r=cv.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2); W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); stars=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2})); }
+  function burst(){ const x=W*(.5+Math.random()*.45), y=H*(.15+Math.random()*.35), c=cols[Math.random()*4|0]; for(let i=0;i<36;i++){ const a=i/36*6.283, s=1+Math.random()*1.6; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c}); } }
+  function step(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=.025; p.vx*=.985; p.l-=.012; }
+  function frame(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,255,255,.45)"; stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();});
+    parts=parts.filter(p=>p.l>0); parts.forEach(p=>{ if(!reduce) step(p); ctx.globalAlpha=Math.max(p.l,0); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,7); ctx.fill(); }); ctx.globalAlpha=1;
+    if(!reduce&&Math.random()<.018) burst(); if(!reduce) requestAnimationFrame(frame); }
+  size(); addEventListener("resize",size); burst(); if(reduce){ for(let i=0;i<40;i++) parts.forEach(step); } frame();
+})();
+
+(function init(){ const c=curIndex(); if(c>=0) sel=PLAN[c].id; drawMap(); renderDetail(); renderPlan(); renderFood(); renderZones(); countdown(); show(location.hash.slice(1)); setInterval(()=>{countdown(); renderPlan();},60000); })();
+</script>

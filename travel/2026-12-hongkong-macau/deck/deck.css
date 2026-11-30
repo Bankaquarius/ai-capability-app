@@ -1,0 +1,119 @@
+:root{
+  --navy:#14213D; --navy2:#22345A; --cream:#F7F2E8; --paper:#FFFCF6; --line:#E2D8C6;
+  --ink:#1B2236; --soft:#4A5266; --mist:#C3CEE2;
+  --red:#B5382A; --gold:#E2A93B; --jade:#2E7A68; --sea:#2D679C;
+}
+body{font-family:'Sarabun',Tahoma,sans-serif;color:var(--ink)}
+section{padding:128px;background:var(--cream);color:var(--ink);font-family:'Sarabun',Tahoma,sans-serif;box-sizing:border-box}
+section.dark{background:var(--navy);color:var(--cream)}
+section.accent{background:var(--red);color:var(--paper)}
+
+h1,h2,h3{font-family:'Prompt',Tahoma,sans-serif;margin:0}
+h1{font-size:120px;font-weight:600;line-height:1.1}
+h2{font-size:64px;font-weight:600;line-height:1.15;color:var(--ink)}
+.dark h2{color:var(--cream)}
+h3{font-size:40px;font-weight:600;line-height:1.2}
+
+.eyebrow{font-size:24px;font-weight:600;color:var(--red);letter-spacing:1px;margin:0 0 12px}
+.dark .eyebrow{color:var(--gold)}
+.lede{font-size:30px;line-height:1.45;color:var(--soft);margin:20px 0 0}
+.dark .lede{color:var(--mist)}
+.ct{font-size:28px;line-height:1.45;color:var(--soft);margin:12px 0 0}
+.dark .ct{color:var(--mist)}
+.note{font-size:24px;line-height:1.4;color:var(--soft);margin:0}
+.dark .note{color:var(--mist)}
+.unsure{font-size:24px;line-height:1.4;color:var(--soft);font-style:italic;margin:14px 0 0}
+.dark .unsure{color:var(--mist)}
+
+/* cards */
+.cards{display:flex;gap:32px;margin-top:48px;align-items:stretch}
+.card{flex:1;background:var(--paper);border-radius:24px;padding:40px;border-top:8px solid var(--red);box-sizing:border-box}
+.card.jade{border-top-color:var(--jade)}
+.card.sea{border-top-color:var(--sea)}
+.card.gold{border-top-color:var(--gold)}
+.dark .card{background:var(--navy2)}
+.card .k{font-size:24px;font-weight:600;color:var(--red);margin:0 0 8px}
+.card .k.jade{color:var(--jade)}
+.card .k.sea{color:var(--sea)}
+
+.tip{background:#FBEBC4;border-radius:16px;padding:20px 24px;margin-top:20px}
+.tip .tipt{font-size:26px;line-height:1.45;color:var(--ink);margin:0}
+
+/* tags */
+.tags{display:flex;gap:12px;margin-top:16px}
+.tag{font-size:24px;font-weight:600;padding:6px 18px;border-radius:999px;margin:0;color:var(--paper);background:var(--sea)}
+.tag.money{background:#8A5A10}
+.tag.work{background:var(--sea)}
+.tag.love{background:var(--red)}
+
+/* lists */
+.list{font-size:28px;line-height:1.45;color:var(--soft);margin:16px 0 0;padding-left:36px}
+.list li{margin:0 0 8px}
+.dark .list{color:var(--mist)}
+
+/* route */
+.bars{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;gap:16px;margin-top:64px}
+.bar{border-radius:14px;padding:14px 24px}
+.bar.mo{grid-column:1 / 4;background:var(--jade)}
+.bar.hk{grid-column:4 / 10;background:var(--sea)}
+.bar .bart{font-family:'Prompt',Tahoma,sans-serif;font-size:30px;font-weight:600;color:var(--paper);margin:0}
+.days{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;gap:16px;margin-top:16px}
+.day{background:var(--navy2);border-radius:20px;padding:28px 12px;text-align:center;border-top:6px solid #63B9A2}
+.day.hk{border-top-color:#79A8DA}
+.day.dis{background:var(--gold);border-top-color:var(--gold)}
+.day .dnum{font-family:'Prompt',Tahoma,sans-serif;font-size:64px;font-weight:600;line-height:1;color:var(--cream);margin:0}
+.day .dow{font-size:24px;color:var(--mist);margin:8px 0 0}
+.day .dlab{font-size:24px;font-weight:600;color:var(--cream);margin:14px 0 0;line-height:1.3}
+.day.dis .dnum{color:var(--ink)}
+.day.dis .dow{color:var(--ink)}
+.day.dis .dlab{color:var(--ink)}
+.moves{display:flex;gap:32px;margin-top:56px}
+.move{flex:1;border-left:6px solid var(--gold);padding:4px 0 4px 28px}
+.move .mt{font-size:28px;font-weight:600;color:var(--cream);margin:0}
+.move .md{font-size:26px;line-height:1.4;color:var(--mist);margin:6px 0 0}
+
+/* tables */
+.tbl{width:100%;font-size:26px;color:var(--ink);margin-top:36px}
+.dark .tbl{color:var(--cream)}
+
+/* stops (day timeline) */
+.stops{margin-top:36px}
+.stop{display:flex;gap:40px;align-items:flex-start;padding:18px 0;border-top:2px solid var(--line)}
+.stop .time{width:150px;font-family:'Prompt',Tahoma,sans-serif;font-size:40px;font-weight:600;color:var(--red);margin:0;line-height:1.2}
+.stop .sw{flex:1}
+.stop .sn{font-size:24px;line-height:1.4;color:var(--soft);margin:6px 0 0}
+.stop .rt{font-family:'Prompt',Tahoma,sans-serif;font-size:40px;font-weight:600;line-height:1.2;color:var(--jade);margin:0}
+.stop .time.rest{color:var(--jade)}
+.stop .tw{font-size:24px;font-weight:600;color:var(--red);margin:6px 0 0}
+.relax{display:flex;gap:16px;margin-top:20px}
+.relax .tag{background:var(--jade)}
+
+/* disney */
+.dz{display:grid;grid-template-columns:560px 1fr;gap:64px;margin-top:40px}
+.big{font-family:'Prompt',Tahoma,sans-serif;font-size:120px;font-weight:700;line-height:1;color:var(--gold);margin:0}
+.bigl{font-size:30px;font-weight:600;color:var(--cream);margin:8px 0 0}
+
+/* gift */
+.gift{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:44px}
+.status{font-size:24px;font-weight:600;padding:8px 22px;border-radius:999px;background:var(--gold);color:var(--ink);margin:0}
+.price{font-family:'Prompt',Tahoma,sans-serif;font-size:64px;font-weight:600;color:var(--gold);margin:20px 0 0;line-height:1.1}
+.alt{background:var(--navy2);border-radius:20px;padding:28px 32px;margin-top:20px}
+.alt .an{font-family:'Prompt',Tahoma,sans-serif;font-size:30px;font-weight:600;color:var(--cream);margin:0}
+.alt .ad{font-size:24px;line-height:1.4;color:var(--mist);margin:6px 0 0}
+
+/* money */
+.banner{background:var(--red);border-radius:20px;padding:28px 40px;margin-top:40px}
+.banner .bt{font-family:'Prompt',Tahoma,sans-serif;font-size:40px;font-weight:600;color:var(--paper);margin:0;line-height:1.25}
+
+/* checklist */
+.chks{margin-top:32px}
+.chk{display:flex;gap:28px;align-items:flex-start;padding:16px 0;border-top:2px solid var(--line)}
+.box{width:36px;height:36px;border:4px solid var(--red);border-radius:8px;margin-top:4px;box-sizing:border-box}
+.chk .cw{flex:1}
+.chk .cn{font-size:30px;font-weight:600;color:var(--ink);margin:0;line-height:1.3}
+.chk .cd{font-size:24px;line-height:1.4;color:var(--soft);margin:4px 0 0}
+.chk .when{font-size:24px;font-weight:600;color:var(--red);margin:4px 0 0;width:300px;text-align:right}
+
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.card,.day,.stop,.chk{animation:rise 500ms ease-out both}
