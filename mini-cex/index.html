@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบประเมิน Mini-CEX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinical assessment form, calm and exact
+   IDEA the printed Mini-CEX sheet clipped to a ward clipboard, nine-box rating rows
+   PICTURE the live score card: big mean score and a 9-cell ribbon per domain, filling as you rate
+   COLOUR white sheet, deep ward-navy ink field, red for below standard, amber marginal, blue superior
+   TYPE IBM Plex Sans Thai 700 + IBM Plex Sans Thai
+   LAYOUT laptop: form column left, sticky score card right; phone: title, slim sticky score bar, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#121a2e,#e8ecf5);--mute:light-dark(#5b6479,#9aa4ba);--line:light-dark(#dde1ea,#26304a);--panel:light-dark(#f5f6f9,#141d31);--navy:#16255a;--navy2:light-dark(#16255a,#1c2d66);--lo:#d7263d;--mid:#e59a12;--hi:#2a6fdb;--na:light-dark(#c9ceda,#3a4560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em;margin:0}
+.top{background:var(--navy2);color:#fff;padding:clamp(22px,3vw,40px) max(5vw,16px) clamp(20px,2.4vw,30px)}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:700;text-wrap:balance}
+.top p{margin:6px 0 0;color:#c9d3f0;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.card{position:sticky;top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card .hd{background:var(--panel);padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:end;justify-content:space-between}
+.big{font-size:clamp(52px,6vw,72px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;color:var(--mute);font-weight:500}
+.verdict{font-weight:700;font-size:17px;text-align:end}
+.verdict span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.rib{padding:14px 20px 6px}
+.rr{display:grid;grid-template-columns:7.2em minmax(0,1fr) 1.6em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.rr b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cells{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;height:14px}
+.cells i{background:var(--panel);border-radius:2px;outline:1px solid var(--line);outline-offset:-1px}
+.rr em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
+.flags{padding:6px 20px 16px;font-size:14px;color:var(--mute)}
+.flags p{margin:6px 0}
+.flags .warn{color:var(--lo);font-weight:500}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 20px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 14px}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pri:hover{background:#0f1b45}
+.acts .wide{grid-column:1/-1}
+.toast{min-height:1.4em;padding:0 20px 14px;font-size:14px;color:var(--hi)}
+section{margin-bottom:34px}
+section>h2{font-size:22px;margin-bottom:4px}
+section>.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px 18px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label{margin:0;font-weight:400;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center}
+.seg input:checked+label{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--hi);outline-offset:2px}
+.dom{border-top:1px solid var(--line);padding:18px 0}
+.dom:last-child{border-bottom:1px solid var(--line)}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dh h3{font-size:18px}
+.dh h3 small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.dh .val{font-size:14px;color:var(--mute);white-space:nowrap}
+.dom details{margin:6px 0 10px;font-size:15px;color:var(--mute)}
+.dom summary{cursor:pointer;width:max-content;max-width:100%}
+.dom ul{margin:6px 0 0;padding-left:1.2em}
+.scale{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(3.2em,auto);gap:4px}
+.scale button{padding:0;min-height:46px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;border-radius:8px}
+.scale button[data-z="0"]{box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--lo) 70%,transparent)}
+.scale button[data-z="1"]{box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--mid) 80%,transparent)}
+.scale button[data-z="2"]{box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--hi) 70%,transparent)}
+.scale button.on[data-z="0"]{background:var(--lo);border-color:var(--lo);color:#fff}
+.scale button.on[data-z="1"]{background:var(--mid);border-color:var(--mid);color:#1a1200}
+.scale button.on[data-z="2"]{background:var(--hi);border-color:var(--hi);color:#fff}
+.scale .nab{font-weight:500;font-size:14px}
+.scale .nab.on{background:var(--na);color:var(--ink)}
+.zones{display:grid;grid-template-columns:3fr 3fr 3fr minmax(3.2em,auto);gap:4px;font-size:13px;color:var(--mute);margin-top:4px}
+.zones span:nth-child(2){text-align:center}.zones span:nth-child(3){text-align:end}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist th,.hist td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line)}
+.hist th{font-weight:500;color:var(--mute);font-size:14px}
+.hist td.n{text-align:end;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.hist button{min-height:36px;padding:4px 10px;font-size:14px}
+.empty{color:var(--mute);font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.modal>div{background:var(--bg);border-radius:14px;padding:20px;max-width:640px;width:100%}
+.modal textarea{min-height:300px;font-size:14px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){.cells i{transition:background .25s}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.card{position:static;order:-1}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.scale{grid-template-columns:repeat(9,minmax(0,1fr));}.scale .nab{grid-column:1/-1;min-height:40px}.zones{grid-template-columns:1fr 1fr 1fr}.zones span:last-child{display:none}.card{position:sticky;top:0;z-index:5;border-radius:0 0 14px 14px;margin:-24px calc(-1*max(4vw,16px)) 0}.rib,.flags{display:none}.card.open .rib,.card.open .flags{display:block}.card .hd{padding:12px 16px}.big{font-size:44px}.acts{padding:10px 16px 14px;grid-template-columns:1fr 1fr 1fr}.acts .wide{grid-column:auto}.toast{padding:0 16px 8px}.hist th:nth-child(3),.hist td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>แบบประเมิน Mini-CEX</h1>
+  <p>Mini-Clinical Evaluation Exercise: สังเกตแพทย์ขณะดูแลผู้ป่วยจริง 10–20 นาที ให้คะแนน 7 ด้านตามมาตรา 1–9 แล้วให้ feedback ทันที 5–10 นาที</p>
+</header>
+
+<div class="wrap">
+<main>
+  <section>
+    <h2>ข้อมูลการประเมิน</h2>
+    <p class="sub">ข้อมูลที่กรอกไว้ตอนเปิดเป็นตัวอย่าง กด “เริ่มใหม่” เพื่อล้าง</p>
+    <div class="grid">
+      <div><label for="trainee">ผู้รับการประเมิน</label><input id="trainee" autocomplete="off"></div>
+      <div><label for="level">ระดับ</label><select id="level"><option>นักศึกษาแพทย์ปี 4</option><option>นักศึกษาแพทย์ปี 5</option><option>Extern (ปี 6)</option><option>แพทย์เพิ่มพูนทักษะ (Intern)</option><option>Resident ปี 1</option><option>Resident ปี 2</option><option>Resident ปี 3</option><option>Fellow</option></select></div>
+      <div><label for="dept">ภาควิชา / แผนก</label><input id="dept" autocomplete="off"></div>
+      <div><label for="assessor">ผู้ประเมิน</label><input id="assessor" autocomplete="off"></div>
+      <div><label for="role">ตำแหน่งผู้ประเมิน</label><select id="role"><option>อาจารย์แพทย์</option><option>แพทย์ผู้เชี่ยวชาญ</option><option>Senior resident</option><option>อื่น ๆ</option></select></div>
+      <div><label for="date">วันที่ประเมิน</label><input id="date" type="date"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>สถานการณ์ทางคลินิก</h2>
+    <div class="grid" style="margin-bottom:14px">
+      <div><label for="dx">ปัญหา / การวินิจฉัยหลัก</label><input id="dx" autocomplete="off"></div>
+      <div class="two" style="gap:10px"><div><label for="age">อายุผู้ป่วย</label><input id="age" inputmode="numeric"></div><div><label for="sex">เพศ</label><select id="sex"><option>ชาย</option><option>หญิง</option><option>อื่น ๆ</option></select></div></div>
+    </div>
+    <div id="ctx"></div>
+  </section>
+
+  <section>
+    <h2>คะแนน 7 ด้าน</h2>
+    <p class="sub">1–3 ต่ำกว่าเกณฑ์ · 4–6 ผ่านเกณฑ์ (4 = ก้ำกึ่ง) · 7–9 ดีเยี่ยม · ใช้ “N/A” เมื่อไม่ได้สังเกตด้านนั้น</p>
+    <div id="doms"></div>
+  </section>
+
+  <section>
+    <h2>Feedback</h2>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+      <div><label for="good">จุดเด่นที่ทำได้ดี</label><textarea id="good"></textarea></div>
+      <div><label for="dev">สิ่งที่ควรพัฒนา</label><textarea id="dev"></textarea></div>
+      <div><label for="plan">แผนพัฒนาที่ตกลงร่วมกัน</label><textarea id="plan"></textarea></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>เวลาและความพึงพอใจ</h2>
+    <div class="grid">
+      <div><label for="tObs">เวลาสังเกต (นาที)</label><input id="tObs" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="tFb">เวลาให้ feedback (นาที)</label><input id="tFb" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="sA">ความพึงพอใจผู้ประเมิน (1–9)</label><input id="sA" type="number" min="1" max="9" inputmode="numeric"></div>
+      <div><label for="sT">ความพึงพอใจผู้รับการประเมิน (1–9)</label><input id="sT" type="number" min="1" max="9" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ประวัติการประเมิน</h2>
+    <p class="sub">บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งไปที่ใด ควรคัดลอกสรุปเก็บไว้ในระบบของหน่วยงาน</p>
+    <div class="scroll" id="hist"></div>
+  </section>
+</main>
+
+<aside class="card" id="card" aria-live="polite">
+  <div class="hd">
+    <div><div class="big" id="mean">–<small>/9</small></div><div class="note" id="cnt"></div></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="rib" id="rib"></div>
+  <div class="flags" id="flags"></div>
+  <div class="acts">
+    <button class="pri" id="save">บันทึก</button>
+    <button id="copy">คัดลอกสรุป</button>
+    <button class="wide" id="reset">เริ่มใหม่</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</aside>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div>
+    <h3 id="mt" style="margin-bottom:8px">สรุปผลการประเมิน</h3>
+    <p class="note" id="mnote">คัดลอกข้อความด้านล่างไปวางในระบบหรือแชต</p>
+    <textarea id="mtext" readonly></textarea>
+    <div class="row"><button id="mcopy" class="pri">คัดลอก</button><button id="mclose">ปิด</button></div>
+  </div>
+</div>
+
+<div class="modal" id="confirm" role="dialog" aria-modal="true">
+  <div>
+    <h3 style="margin-bottom:8px">ล้างฟอร์มทั้งหมด?</h3>
+    <p class="note">ข้อมูลที่ยังไม่ได้บันทึกจะหายไป</p>
+    <div class="row"><button id="cyes" class="pri">ล้างฟอร์ม</button><button id="cno">ยกเลิก</button></div>
+  </div>
+</div>
+
+<script>
+{
+const D=[
+ {k:'hx',t:'การซักประวัติ',e:'Medical interviewing',s:'ซักประวัติ',a:['ให้ผู้ป่วยเล่าเรื่องด้วยตนเอง ใช้คำถามปลายเปิดและปิดอย่างเหมาะสม','ได้ข้อมูลที่ถูกต้อง ครบถ้วน และตรงประเด็น','ตอบสนองต่อสีหน้า ท่าทาง และอารมณ์ของผู้ป่วย']},
+ {k:'pe',t:'การตรวจร่างกาย',e:'Physical examination',s:'ตรวจร่างกาย',a:['ตรวจอย่างมีลำดับ เน้นตามปัญหา และมีประสิทธิภาพ','อธิบายขั้นตอนการตรวจให้ผู้ป่วยทราบ','คำนึงถึงความสุขสบาย ความเป็นส่วนตัว และ hand hygiene']},
+ {k:'pro',t:'ความเป็นมืออาชีพ',e:'Humanistic qualities / professionalism',s:'มืออาชีพ',a:['ให้เกียรติ เห็นอกเห็นใจ สร้างความไว้วางใจ','ใส่ใจความต้องการด้านความสุขสบาย ความลับ และการขอความยินยอม','ซื่อสัตย์และรู้ขีดจำกัดของตนเอง']},
+ {k:'cj',t:'การตัดสินใจทางคลินิก',e:'Clinical judgment',s:'ตัดสินใจ',a:['สั่งตรวจเพิ่มเติมอย่างเหมาะสมและเลือกสรร','ให้การวินิจฉัยแยกโรคที่สมเหตุสมผล','วางแผนการรักษาโดยชั่งประโยชน์ ความเสี่ยง และค่าใช้จ่าย']},
+ {k:'co',t:'การให้คำปรึกษาและความรู้',e:'Counseling skills',s:'ให้คำปรึกษา',a:['อธิบายเหตุผลของการตรวจและการรักษาด้วยภาษาที่เข้าใจง่าย','ขอความยินยอมและให้ผู้ป่วยมีส่วนร่วมในการตัดสินใจ','ให้ความรู้ คำแนะนำ และตรวจสอบความเข้าใจ (teach-back)']},
+ {k:'org',t:'การจัดการและประสิทธิภาพ',e:'Organization / efficiency',s:'จัดการ',a:['จัดลำดับความสำคัญได้ดี','ทันเวลา กระชับ ไม่วกวน','ใช้ทรัพยากรอย่างเหมาะสม']},
+ {k:'ov',t:'ความสามารถทางคลินิกโดยรวม',e:'Overall clinical competence',s:'โดยรวม',a:['แสดงการตัดสินใจ การสังเคราะห์ข้อมูล ความเอาใจใส่ และประสิทธิภาพ','ประเมินแบบองค์รวม ไม่ใช่ค่าเฉลี่ยของด้านอื่น']}
+];
+const CTX=[
+ {k:'set',l:'สถานที่',o:['OPD','หอผู้ป่วยใน','ห้องฉุกเฉิน','ICU','ชุมชน / รพ.สต.']},
+ {k:'type',l:'ผู้ป่วย',o:['รายใหม่','ติดตามการรักษา']},
+ {k:'cx',l:'ความซับซ้อน',o:['ต่ำ','ปานกลาง','สูง']},
+ {k:'focus',l:'จุดเน้นของการประเมิน',o:['รวบรวมข้อมูล','วินิจฉัย','การรักษา','ให้คำปรึกษา']}
+];
+const F=['trainee','level','dept','assessor','role','date','dx','age','sex','good','dev','plan','tObs','tFb','sA','sT'];
+const ZN=['ต่ำกว่าเกณฑ์','ผ่านเกณฑ์','ดีเยี่ยม'];
+const z=v=>v<=3?0:v<=6?1:2;
+const zc=['var(--lo)','var(--mid)','var(--hi)'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const thDate=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+const SAMPLE={f:{trainee:'พญ. ตัวอย่าง รักเรียน',level:'แพทย์เพิ่มพูนทักษะ (Intern)',dept:'อายุรศาสตร์',assessor:'อ.นพ. ตัวอย่าง ใจดี',role:'อาจารย์แพทย์',date:today(),dx:'เบาหวานชนิดที่ 2 ร่วมกับความดันโลหิตสูง คุมน้ำตาลไม่ได้',age:'58',sex:'ชาย',good:'ซักประวัติเป็นระบบ ถามเรื่องการกินยาและอาหารได้ละเอียด สร้างความสัมพันธ์กับผู้ป่วยได้ดี',dev:'ตรวจเท้าผู้ป่วยเบาหวานยังไม่ครบ (monofilament, pulses) และยังไม่ได้ทบทวนผล HbA1c ร่วมกับผู้ป่วย',plan:'ทบทวน diabetic foot exam ตามแนวทางเวชปฏิบัติ และทำ Mini-CEX ซ้ำในผู้ป่วยเบาหวานภายใน 2 สัปดาห์',tObs:'15',tFb:'7',sA:'7',sT:'8'},c:{set:'OPD',type:'ติดตามการรักษา',cx:'ปานกลาง',focus:'การรักษา'},s:{hx:7,pe:4,pro:7,cj:5,co:6,org:5,ov:6}};
+const blank=()=>({f:{date:today(),level:'แพทย์เพิ่มพูนทักษะ (Intern)',role:'อาจารย์แพทย์',sex:'ชาย'},c:{},s:{}});
+
+let st=window.claude?.hot?.data?.st||store.get('mcex-draft',null)||JSON.parse(JSON.stringify(SAMPLE));
+let hist=store.get('mcex-hist',[]);
+
+$('ctx').innerHTML=CTX.map(g=>`<div style="margin-bottom:14px"><label id="l-${g.k}">${g.l}</label><div class="seg" role="radiogroup" aria-labelledby="l-${g.k}">${g.o.map((o,i)=>`<input type="radio" name="${g.k}" id="${g.k}${i}" value="${o}"><label for="${g.k}${i}">${o}</label>`).join('')}</div></div>`).join('');
+$('doms').innerHTML=D.map((d,n)=>`<div class="dom"><div class="dh"><h3>${n+1}. ${d.t}<small>${d.e}</small></h3><span class="val" id="v-${d.k}"></span></div><details><summary>สิ่งที่ควรสังเกต</summary><ul>${d.a.map(x=>`<li>${x}</li>`).join('')}</ul></details><div class="scale" role="group" aria-label="${d.t}">${[1,2,3,4,5,6,7,8,9].map(v=>`<button type="button" data-d="${d.k}" data-v="${v}" data-z="${z(v)}" aria-pressed="false">${v}</button>`).join('')}<button type="button" class="nab" data-d="${d.k}" data-v="0" aria-pressed="false">N/A</button></div><div class="zones" aria-hidden="true"><span>ต่ำกว่าเกณฑ์</span><span>ผ่านเกณฑ์</span><span>ดีเยี่ยม</span><span></span></div></div>`).join('');
+
+function fill(){
+  F.forEach(k=>{$(k).value=st.f[k]??''});
+  CTX.forEach(g=>{document.querySelectorAll(`input[name="${g.k}"]`).forEach(r=>{r.checked=r.value===st.c[g.k]})});
+  render();
+}
+function calc(){
+  const r=D.filter(d=>st.s[d.k]>0).map(d=>st.s[d.k]);
+  const mean=r.length?r.reduce((a,b)=>a+b,0)/r.length:null;
+  const low=D.filter(d=>st.s[d.k]>0&&st.s[d.k]<=3);
+  const marg=D.filter(d=>st.s[d.k]===4);
+  return {r,mean,low,marg};
+}
+function verdictOf(c){
+  if(!c.r.length)return ['ยังไม่ได้ให้คะแนน','เลือกคะแนนในแต่ละด้าน'];
+  const ov=st.s.ov;
+  if(c.low.length||(ov>0&&ov<=3))return ['ต้องพัฒนา','มีด้านที่ต่ำกว่าเกณฑ์'];
+  const m=ov>0?ov:c.mean;
+  if(m>=7)return ['ดีเยี่ยม','เหนือความคาดหวังของระดับ'];
+  if(c.marg.length)return ['ผ่านเกณฑ์','มีด้านก้ำกึ่งที่ควรติดตาม'];
+  return ['ผ่านเกณฑ์','ตามความคาดหวังของระดับ'];
+}
+function render(){
+  const c=calc();
+  $('mean').innerHTML=(c.mean==null?'–':c.mean.toFixed(1))+'<small>/9</small>';
+  $('cnt').textContent=`ค่าเฉลี่ย ${c.r.length} จาก 7 ด้าน`;
+  const [v,why]=verdictOf(c);
+  $('verdict').innerHTML=`${esc(v)}<span>${esc(why)}</span>`;
+  $('verdict').style.color=v==='ต้องพัฒนา'?'var(--lo)':v==='ดีเยี่ยม'?'var(--hi)':'';
+  $('rib').innerHTML=D.map(d=>{const s=st.s[d.k]||0;return `<div class="rr"><b title="${d.t}">${d.s}</b><div class="cells">${[1,2,3,4,5,6,7,8,9].map(i=>`<i style="${s>0&&i<=s?'background:'+zc[z(s)]+';outline-color:transparent':''}"></i>`).join('')}</div><em>${s>0?s:(s===0&&d.k in st.s?'–':'')}</em></div>`}).join('');
+  const fl=[];
+  c.low.forEach(d=>fl.push(`<p class="warn">${d.t}: ${st.s[d.k]} ต่ำกว่าเกณฑ์ ควรมีแผนพัฒนาชัดเจน</p>`));
+  c.marg.forEach(d=>fl.push(`<p>${d.t}: 4 ก้ำกึ่ง</p>`));
+  const na=D.filter(d=>st.s[d.k]===0).length;if(na)fl.push(`<p>ไม่ได้สังเกต ${na} ด้าน</p>`);
+  if((c.low.length||c.marg.length)&&!(st.f.plan||'').trim())fl.push('<p class="warn">ยังไม่ได้กรอกแผนพัฒนา</p>');
+  if(!st.s.ov&&c.r.length)fl.push('<p>ยังไม่ได้ให้คะแนนด้านโดยรวม</p>');
+  $('flags').innerHTML=fl.join('');
+  D.forEach(d=>{const s=st.s[d.k];document.querySelectorAll(`.scale button[data-d="${d.k}"]`).forEach(b=>{const on=+b.dataset.v===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('v-'+d.k).textContent=s>0?`${s} · ${ZN[z(s)]}`:s===0?'ไม่ได้สังเกต':'ยังไม่ให้คะแนน'});
+  store.set('mcex-draft',st);
+  renderHist();
+}
+function renderHist(){
+  if(!hist.length){$('hist').innerHTML='<p class="empty">ยังไม่มีการประเมินที่บันทึกไว้ กด “บันทึก” เมื่อประเมินเสร็จ</p>';return}
+  $('hist').innerHTML=`<table class="hist"><thead><tr><th>วันที่</th><th>ผู้รับการประเมิน</th><th>ปัญหา</th><th style="text-align:end">เฉลี่ย</th><th></th></tr></thead><tbody>${hist.map((h,i)=>{const r=Object.values(h.s).filter(v=>v>0);const m=r.length?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1):'–';return `<tr><td style="white-space:nowrap">${esc(thDate(h.f.date))}</td><td>${esc(h.f.trainee)}<br><span class="note">${esc(h.f.level)}</span></td><td>${esc(h.f.dx)}</td><td class="n">${m}</td><td style="white-space:nowrap"><button data-load="${i}">เปิด</button> <button data-del="${i}" aria-label="ลบ">ลบ</button></td></tr>`}).join('')}</tbody></table>`;
+}
+function summary(){
+  const c=calc(),f=st.f,[v,why]=verdictOf(c);
+  const L=[`สรุปผล Mini-CEX`,`ผู้รับการประเมิน: ${f.trainee||'-'} (${f.level||'-'}) ${f.dept?'· '+f.dept:''}`,`ผู้ประเมิน: ${f.assessor||'-'} (${f.role||'-'})`,`วันที่: ${thDate(f.date)||'-'}`,`สถานการณ์: ${st.c.set||'-'} · ผู้ป่วย${st.c.type||'-'} · ${f.sex||''} ${f.age?f.age+' ปี':''} · ${f.dx||'-'}`,`ความซับซ้อน: ${st.c.cx||'-'} · จุดเน้น: ${st.c.focus||'-'}`,'','คะแนน (1–9)'];
+  D.forEach((d,n)=>{const s=st.s[d.k];L.push(`${n+1}. ${d.t}: ${s>0?s+' ('+ZN[z(s)]+')':s===0?'N/A':'-'}`)});
+  L.push(`ค่าเฉลี่ย: ${c.mean==null?'-':c.mean.toFixed(1)} · ผลโดยรวม: ${v} (${why})`,'',`จุดเด่น: ${f.good||'-'}`,`ควรพัฒนา: ${f.dev||'-'}`,`แผนพัฒนา: ${f.plan||'-'}`,'',`เวลาสังเกต ${f.tObs||'-'} นาที · feedback ${f.tFb||'-'} นาที`,`ความพึงพอใจ: ผู้ประเมิน ${f.sA||'-'}/9 · ผู้รับการประเมิน ${f.sT||'-'}/9`);
+  return L.join('\n');
+}
+let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
+
+document.addEventListener('input',e=>{const id=e.target.id;if(F.includes(id)){st.f[id]=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.type==='radio'){st.c[e.target.name]=e.target.value;render()}});
+$('doms').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.d,v=+b.dataset.v;if(st.s[k]===v)delete st.s[k];else st.s[k]=v;render()});
+$('card').addEventListener('click',e=>{if(e.target.closest('.hd'))$('card').classList.toggle('open')});
+$('save').onclick=()=>{
+  if(!(st.f.trainee||'').trim()){toast('กรอกชื่อผู้รับการประเมินก่อนบันทึก');$('trainee').focus();return}
+  if(!calc().r.length){toast('ให้คะแนนอย่างน้อย 1 ด้านก่อนบันทึก');return}
+  const rec=JSON.parse(JSON.stringify(st));rec.at=Date.now();
+  const i=st.id?hist.findIndex(h=>h.id===st.id):-1;
+  if(i<0){rec.id=st.id='m'+rec.at;rec.id=st.id;hist.unshift(rec)}else hist[i]=rec;
+  toast(store.set('mcex-hist',hist)?'บันทึกแล้ว':'บันทึกในเครื่องนี้ไม่ได้ ใช้ “คัดลอกสรุป” แทน');render();
+};
+$('copy').onclick=()=>{$('mtext').value=summary();$('mnote').textContent='คัดลอกข้อความด้านล่างไปวางในระบบหรือแชต';$('modal').classList.add('open');$('mcopy').focus()};
+$('mcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mtext').value);$('mnote').textContent='คัดลอกแล้ว'}catch(e){$('mtext').select();$('mnote').textContent='เลือกข้อความแล้ว กด Ctrl+C / ⌘C เพื่อคัดลอก'}};
+$('mclose').onclick=()=>$('modal').classList.remove('open');
+$('reset').onclick=()=>{$('confirm').classList.add('open');$('cno').focus()};
+$('cno').onclick=()=>$('confirm').classList.remove('open');
+$('cyes').onclick=()=>{st=blank();fill();$('confirm').classList.remove('open');toast('ล้างฟอร์มแล้ว');window.scrollTo(0,0)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))});
+$('hist').addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');
+  if(l){st=JSON.parse(JSON.stringify(hist[+l.dataset.load]));fill();toast('เปิดการประเมินที่บันทึกไว้');window.scrollTo(0,0)}
+  if(d){const h=hist.splice(+d.dataset.del,1)[0];if(st.id===h.id)delete st.id;store.set('mcex-hist',hist);render();toast('ลบแล้ว')}
+});
+window.claude?.hot?.snapshot?.(()=>({st}));
+fill();
+}
+</script>
+</body>
+</html>
